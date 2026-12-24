@@ -31,7 +31,8 @@ A single-module Compose app. `README.md` says what it does, and `just` lists the
 
 - Keep `versionCode` and `versionName` literal in `app/build.gradle.kts`, because F-Droid reads them as text. A version
   also changes the recipe in `metadata/` and needs a changelog in `fastlane/`. `tools/check_versions.py` compares them.
-- A new permission or data leaving the phone changes `docs/privacy.md`, `docs/PLAY_STORE.md` and the store description.
+- A new permission or data leaving the phone changes `docs/PLAY_STORE.md`, the store description and the privacy policy,
+  which is `Kellotus/privacy.html` in the nikosavola.github.io repository.
 - Dependencies come from Google's Maven repository and Maven Central, and are free software. F-Droid takes nothing else.
 
 ## Checks on a device

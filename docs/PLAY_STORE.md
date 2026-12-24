@@ -5,14 +5,17 @@ The order Play Console asks for things, with the answers for this app. The rules
 ## Open steps
 
 - The privacy policy has to be online at <https://nikosavola.github.io/Kellotus/privacy.html> before the first review.
-  The app and the listing both link to it. GitHub Pages serves it from `docs/` once the repository is public.
+  The app and the listing both link to it. It is `Kellotus/privacy.html` in the public
+  [nikosavola.github.io](https://github.com/nikosavola/nikosavola.github.io) repository, so this one can stay private.
+  Leave GitHub Pages off here, because a site of this repository would take over the address.
 - The foreground service form wants a link to a video, see [Foreground service](#foreground-service).
 - A personal account made after 13 November 2023 needs a closed test with 12 testers for 14 days before production.
 
 ## App and first release
 
 1. Create the app: name from `title.txt`, English (United States), app, free.
-2. Upload the bundle to the internal testing track. Play App Signing is explained in [RELEASING.md](RELEASING.md).
+2. Upload the bundle to the internal testing track and keep the app signing key that Google makes, which is the
+   default. See [RELEASING.md](RELEASING.md).
 3. Fill in the store listing and the app content from the sections below.
 4. Promote the release to closed testing or production.
 

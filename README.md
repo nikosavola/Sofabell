@@ -29,7 +29,8 @@ labels, and carries out the common tasks while counting taps. The frames are in 
 - [Releasing](docs/RELEASING.md): the release key, versions and tags
 - [Play Store submission](docs/PLAY_STORE.md): the listing, permissions and forms
 - [F-Droid submission](docs/F-DROID.md): the recipe and its checks
-- [Privacy policy](docs/privacy.md)
+- [Privacy policy](https://nikosavola.github.io/Kellotus/privacy.html): `Kellotus/privacy.html` in the
+  [nikosavola.github.io](https://github.com/nikosavola/nikosavola.github.io) repository
 
 ## Licence
 
