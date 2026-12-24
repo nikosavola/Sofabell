@@ -43,7 +43,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.keepScreenOn
@@ -87,9 +86,10 @@ fun RunScreen(
 ) {
   val time by rememberTime(session, now)
   val phase by remember(session) { derivedStateOf { session.momentAt(time).phase } }
-  val colors = phase.colors
-  val background by animateColorAsState(colors.screen, MaterialTheme.motionScheme.slowEffectsSpec())
-  CompositionLocalProvider(LocalContentColor provides colors.onScreen) {
+  val colors = phase.colors.run { if (session.isPaused) paused else running }
+  val background by
+    animateColorAsState(colors.background, MaterialTheme.motionScheme.slowEffectsSpec())
+  CompositionLocalProvider(LocalContentColor provides colors.content) {
     BoxWithConstraints(
       modifier
         .fillMaxSize()
@@ -193,15 +193,15 @@ private fun Countdown(session: Session, time: () -> Duration, ringSize: Dp) {
 @Composable
 private fun Controls(
   isPaused: Boolean,
-  colors: PhaseColors,
+  colors: ScreenColors,
   actions: KellotusActions,
   modifier: Modifier = Modifier,
 ) {
   val pause = stringResource(if (isPaused) R.string.resume else R.string.pause)
   val stop = stringResource(R.string.stop)
   val skip = stringResource(R.string.skip)
-  val side = colors.onScreen.copy(alpha = 0.2f) to colors.onScreen
-  val main = colors.onScreen to colors.screen
+  val side = ScreenColors(colors.content.copy(alpha = 0.2f), colors.content)
+  val main = ScreenColors(colors.content, colors.background)
   ButtonGroup(
     overflowIndicator = {},
     modifier = modifier.widthIn(max = MAX_CONTROLS_WIDTH),
@@ -221,7 +221,7 @@ private fun Controls(
 private fun ButtonGroupScope.control(
   @DrawableRes icon: Int,
   label: String,
-  colors: Pair<Color, Color>,
+  colors: ScreenColors,
   weight: Float,
   onClick: () -> Unit,
 ) {
@@ -237,8 +237,8 @@ private fun ButtonGroupScope.control(
           ),
         colors =
           IconButtonDefaults.filledIconButtonColors(
-            containerColor = colors.first,
-            contentColor = colors.second,
+            containerColor = colors.background,
+            contentColor = colors.content,
           ),
         interactionSource = interactions,
         modifier = Modifier.weight(weight).height(CONTROL_HEIGHT).animateWidth(interactions),

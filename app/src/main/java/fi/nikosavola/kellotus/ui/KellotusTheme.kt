@@ -34,23 +34,45 @@ data class PhaseColors(
   val onStrong: Color,
   val container: Color,
   val onContainer: Color,
-  private val dark: Boolean,
-) {
-  /** The background of a running timer: vivid by day, deep in the dark theme. */
-  val screen: Color = if (dark) container else strong
-  val onScreen: Color = if (dark) onContainer else onStrong
-}
+  val running: ScreenColors,
+  val paused: ScreenColors,
+)
+
+/** For a whole screen in the colour of its phase. */
+@Immutable data class ScreenColors(val background: Color, val content: Color)
+
+/** Vivid by day and deep in the dark while running, and faded in both while paused. */
+@Composable
+@ReadOnlyComposable
+private fun phaseColors(strong: Color, onStrong: Color, container: Color, onContainer: Color) =
+  if (isSystemInDarkTheme()) {
+    PhaseColors(
+      strong,
+      onStrong,
+      container,
+      onContainer,
+      running = ScreenColors(container, onContainer),
+      paused = ScreenColors(MaterialTheme.colorScheme.surface, strong),
+    )
+  } else {
+    PhaseColors(
+      strong,
+      onStrong,
+      container,
+      onContainer,
+      running = ScreenColors(strong, onStrong),
+      paused = ScreenColors(container, onContainer),
+    )
+  }
 
 val Phase.colors: PhaseColors
   @Composable
   @ReadOnlyComposable
   get() =
     with(MaterialTheme.colorScheme) {
-      val dark = isSystemInDarkTheme()
       when (this@colors) {
-        Phase.WORK -> PhaseColors(primary, onPrimary, primaryContainer, onPrimaryContainer, dark)
-        Phase.REST ->
-          PhaseColors(tertiary, onTertiary, tertiaryContainer, onTertiaryContainer, dark)
+        Phase.WORK -> phaseColors(primary, onPrimary, primaryContainer, onPrimaryContainer)
+        Phase.REST -> phaseColors(tertiary, onTertiary, tertiaryContainer, onTertiaryContainer)
       }
     }
 

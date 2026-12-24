@@ -84,7 +84,14 @@ class TimerNotifications(private val context: Context) {
     now: Duration,
   ) {
     val isWork = moment.phase == Phase.WORK
-    setSmallIcon(if (isWork) R.drawable.ic_exercise else R.drawable.ic_chair)
+    // All that the status bar shows next to the time.
+    setSmallIcon(
+      when {
+        session.isPaused -> R.drawable.ic_pause
+        isWork -> R.drawable.ic_exercise
+        else -> R.drawable.ic_chair
+      },
+    )
     setContentTitle("${if (isWork) WORK_EMOJI else REST_EMOJI} #${moment.set}")
     setColor(context.getColor(if (isWork) R.color.brand else R.color.rest))
     if (session.isPaused) {
