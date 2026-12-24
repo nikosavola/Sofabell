@@ -84,10 +84,10 @@ class JourneyTest(
 
   @Test
   fun `end the rest with a horn`() {
-    journey.tap(Regex("^Sound: Whistle"))
+    journey.tap(Regex("^Sound after rest: Whistle"))
     journey.tap(Regex("^Horn"))
     journey.tap(Regex("^Done"))
-    journey.await(Regex("^Sound: Horn"))
+    journey.await(Regex("^Sound after rest: Horn"))
     finish("choose-sound", taps = 3)
   }
 

@@ -98,10 +98,10 @@ private val typography =
   }
 
 // Tonal palettes of #FF4D00 for primary and #0077FF for tertiary, with neutrals tinted by the
-// primary.
+// primary. White on the two strong colours has a contrast of just over 4.5, so don't lighten them.
 private val lightScheme =
   lightColorScheme(
-    primary = Color(0xFFD94000),
+    primary = Color(0xFFD53E00),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFFFB59E),
     onPrimaryContainer = Color(0xFF3A0B00),
@@ -110,7 +110,7 @@ private val lightScheme =
     onSecondary = Color(0xFFFFFFFF),
     secondaryContainer = Color(0xFFF9DCD5),
     onSecondaryContainer = Color(0xFF271813),
-    tertiary = Color(0xFF0071F4),
+    tertiary = Color(0xFF0070F0),
     onTertiary = Color(0xFFFFFFFF),
     tertiaryContainer = Color(0xFFAEC6FF),
     onTertiaryContainer = Color(0xFF001A42),

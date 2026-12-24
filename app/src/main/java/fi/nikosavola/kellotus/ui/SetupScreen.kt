@@ -2,6 +2,7 @@ package fi.nikosavola.kellotus.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,6 +45,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -80,11 +88,26 @@ val Phase.icon: Int
       Phase.REST -> R.drawable.ic_chair
     }
 
+@get:StringRes
 val Phase.label: Int
   get() =
     when (this) {
       Phase.WORK -> R.string.work
       Phase.REST -> R.string.rest
+    }
+
+/** Both cards have the same controls, so a screen reader has to say which timer one is for. */
+private class SetupLabels(
+  @param:StringRes val minutes: Int,
+  @param:StringRes val seconds: Int,
+  @param:StringRes val sound: Int,
+)
+
+private val Phase.setupLabels: SetupLabels
+  get() =
+    when (this) {
+      Phase.WORK -> SetupLabels(R.string.work_minutes, R.string.work_seconds, R.string.work_sound)
+      Phase.REST -> SetupLabels(R.string.rest_minutes, R.string.rest_seconds, R.string.rest_sound)
     }
 
 /** One card for each timer, and a start button. */
@@ -173,7 +196,7 @@ private fun IntervalCard(
             onChange { old -> old.copy(cue = cue) }
           }
         } else {
-          LengthWheels(interval.length, colors) { length ->
+          LengthWheels(phase, interval.length) { length ->
             onChange { old -> old.copy(length = length) }
           }
         }
@@ -195,7 +218,7 @@ private fun PhaseColumn(
     val size = ((maxHeight - GAP) / 2).coerceIn(MIN_TARGET, MAX_BADGE)
     Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
       PhaseBadge(phase, Modifier.size(size))
-      CueButton(cue, choosingCue, phase.colors, onChoosingChange, Modifier.size(size))
+      CueButton(phase, cue, choosingCue, onChoosingChange, Modifier.size(size))
     }
   }
 }
@@ -204,7 +227,7 @@ private fun PhaseColumn(
 @Composable
 private fun PhaseBadge(phase: Phase, modifier: Modifier = Modifier) {
   Surface(
-    modifier,
+    modifier.semantics { heading() },
     shape =
       (if (phase == Phase.WORK) MaterialShapes.Cookie9Sided else MaterialShapes.Circle).toShape(),
     color = phase.colors.strong,
@@ -218,29 +241,36 @@ private fun PhaseBadge(phase: Phase, modifier: Modifier = Modifier) {
 
 @Composable
 private fun CueButton(
+  phase: Phase,
   cue: Cue,
   choosing: Boolean,
-  colors: PhaseColors,
   onChoosingChange: (Boolean) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val label =
+    if (choosing) {
+      stringResource(R.string.done)
+    } else {
+      stringResource(phase.setupLabels.sound, stringResource(cue.label))
+    }
   FilledIconToggleButton(
     checked = choosing,
     onCheckedChange = onChoosingChange,
     shapes = IconButtonDefaults.toggleableShapes(),
-    colors = toggleColors(colors),
-    modifier = modifier,
+    colors = toggleColors(phase.colors),
+    // It looks like a toggle, but "Done, checked" would make no sense to a screen reader.
+    modifier =
+      modifier.clearAndSetSemantics {
+        contentDescription = label
+        role = Role.Button
+        onClick {
+          onChoosingChange(!choosing)
+          true
+        }
+      },
   ) {
-    if (choosing) {
-      Icon(
-        painterResource(R.drawable.ic_check),
-        stringResource(R.string.done),
-        Modifier.size(32.dp),
-      )
-    } else {
-      val label = stringResource(R.string.choose_sound, stringResource(cue.label))
-      Icon(painterResource(cue.icon), label, Modifier.size(32.dp))
-    }
+    val icon = if (choosing) R.drawable.ic_check else cue.icon
+    Icon(painterResource(icon), contentDescription = null, Modifier.size(32.dp))
   }
 }
 
@@ -285,7 +315,7 @@ private fun CueRow(
         onCheckedChange = { onSelect(cue) },
         shapes = IconButtonDefaults.toggleableShapes(),
         colors = toggleColors(colors),
-        modifier = Modifier.size(size),
+        modifier = Modifier.size(size).semantics { role = Role.RadioButton },
       ) {
         Icon(painterResource(cue.icon), stringResource(cue.label), Modifier.size(size / 2))
       }
@@ -295,7 +325,7 @@ private fun CueRow(
 
 /** Minutes and seconds to spin. They keep their own position and only start from [length]. */
 @Composable
-private fun LengthWheels(length: Duration, colors: PhaseColors, onChange: (Duration) -> Unit) {
+private fun LengthWheels(phase: Phase, length: Duration, onChange: (Duration) -> Unit) {
   val initial = rememberSaveable { length.inWholeSeconds.toInt() }
   // From 0 straight to 59 minutes would only ever be a slip.
   val minutes = rememberWheelState(initial / SECONDS_PER_MINUTE, step = 1, loops = false)
@@ -316,16 +346,18 @@ private fun LengthWheels(length: Duration, colors: PhaseColors, onChange: (Durat
       .collect { stoppedAtZero -> if (stoppedAtZero) seconds.spinTo(SECONDS_STEP) }
   }
 
+  val colors = phase.colors
+  val labels = phase.setupLabels
   val wheelSize = Modifier.width(WHEEL_WIDTH).heightIn(max = WHEEL_HEIGHT)
   ScaledToFit {
     Row(verticalAlignment = Alignment.CenterVertically) {
-      Wheel(minutes, stringResource(R.string.minutes), colors, wheelSize)
+      Wheel(minutes, stringResource(labels.minutes), colors, wheelSize)
       Text(
         ":",
         style = MaterialTheme.typography.displayLargeEmphasized,
         color = colors.onContainer,
       )
-      Wheel(seconds, stringResource(R.string.seconds), colors, wheelSize)
+      Wheel(seconds, stringResource(labels.seconds), colors, wheelSize)
     }
   }
 }

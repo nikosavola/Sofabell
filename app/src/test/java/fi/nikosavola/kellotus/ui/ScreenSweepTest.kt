@@ -31,7 +31,7 @@ private const val MIN_SIDE_MARGIN_DP = 8f
 
 /**
  * Opens every screen at several window and text sizes and checks for cut text, small tap targets,
- * controls without a spoken label and controls that overlap. Every screen is saved to
+ * controls without a spoken label of their own and controls that overlap. Every screen is saved to
  * build/screen-sweep, to look at.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
@@ -80,7 +80,7 @@ class ScreenSweepTest(
   fun `setting up`() {
     show()
     check("setup")
-    rule.onNodeWithContentDescription("Sound: Bell").performClick()
+    rule.onNodeWithContentDescription("Sound after set: Bell").performClick()
     check("setup-sounds")
   }
 
@@ -105,6 +105,11 @@ class ScreenSweepTest(
     texts.forEach { checkText(screen, it) }
     val controls = nodes().filter { it.isControl() }
     controls.forEach { checkControl(screen, it) }
+    controls
+      .groupBy { it.spokenLabel() }
+      .filterValues { it.size > 1 }
+      .keys
+      .forEach { problems += "$screen: \"$it\" is the label of several controls" }
     for ((index, one) in controls.withIndex()) {
       controls
         .drop(index + 1)

@@ -1,6 +1,8 @@
 package fi.nikosavola.kellotus.ui
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -11,19 +13,30 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ScrollFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -42,6 +55,7 @@ private const val ENDLESS_ROWS = 100_000
 private const val WHEEL_LIMIT = 60
 private val ROW_HEIGHT = 52.dp
 internal val WHEEL_HEIGHT = ROW_HEIGHT * 3
+private val FOCUS_BORDER = 3.dp
 
 /** A wheel with every [step]th number below 60, starting over after the last one if it [loops]. */
 @Stable
@@ -64,6 +78,9 @@ internal class WheelState(val list: LazyListState, val step: Int, loops: Boolean
   suspend fun spinTo(number: Int) {
     list.animateScrollToItem(middleRow + (number - value) / step)
   }
+
+  /** The row that is [offset] away from the middle, or null past the ends. */
+  fun rowAt(offset: Int): Int? = (middleRow + offset).takeIf { it in 0 until rows }
 }
 
 @Composable
@@ -92,21 +109,37 @@ internal fun Wheel(
       .collect { haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick) }
   }
   val scope = rememberCoroutineScope()
+  var isFocused by remember { mutableStateOf(false) }
   BoxWithConstraints(
-    modifier.clearAndSetSemantics {
-      contentDescription = label
-      stateDescription = state.value.toString()
-      progressBarRangeInfo =
-        ProgressBarRangeInfo(
-          current = state.value.toFloat(),
-          range = 0f..(WHEEL_LIMIT - state.step).toFloat(),
-          steps = state.options - 2,
-        )
-      setProgress {
-        scope.launch { state.spinTo((it / state.step).roundToInt() * state.step) }
-        true
+    modifier
+      .onKeyEvent { event ->
+        val row = event.rowsToTurn()?.let(state::rowAt)
+        if (row != null) scope.launch { state.list.animateScrollToItem(row) }
+        // At the ends the arrow moves on to the next control.
+        row != null
       }
-    },
+      .onFocusChanged { isFocused = it.isFocused }
+      // Before the semantics, which would otherwise clear its focus actions.
+      .focusable()
+      .clearAndSetSemantics {
+        contentDescription = label
+        stateDescription = state.value.toString()
+        progressBarRangeInfo =
+          ProgressBarRangeInfo(
+            current = state.value.toFloat(),
+            range = 0f..(WHEEL_LIMIT - state.step).toFloat(),
+            steps = state.options - 2,
+          )
+        setProgress {
+          scope.launch { state.spinTo((it / state.step).roundToInt() * state.step) }
+          true
+        }
+      }
+      .border(
+        FOCUS_BORDER,
+        if (isFocused) colors.onContainer else Color.Transparent,
+        MaterialTheme.shapes.large,
+      ),
   ) {
     LazyColumn(
       state = state.list,
@@ -122,11 +155,21 @@ internal fun Wheel(
   }
 }
 
+/** The arrow keys turn the wheel by one row, like the picker in Android's own dialogs. */
+private fun KeyEvent.rowsToTurn(): Int? =
+  when (key) {
+    Key.DirectionDown if type == KeyEventType.KeyDown -> 1
+    Key.DirectionUp if type == KeyEventType.KeyDown -> -1
+    else -> null
+  }
+
 @Composable
 private fun WheelRow(number: Int, selected: Boolean, colors: PhaseColors, onClick: () -> Unit) {
   Box(
     Modifier.fillMaxWidth()
       .height(ROW_HEIGHT)
+      // The whole wheel takes the focus of a keyboard.
+      .focusProperties { canFocus = false }
       .clickable(interactionSource = null, indication = null, onClick = onClick)
       // The digits in the middle are taller than a row.
       .wrapContentHeight(unbounded = true),
