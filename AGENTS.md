@@ -8,6 +8,7 @@ A single-module Compose app. `README.md` says what it does, and `just` lists the
 - `timer/GymTimer.kt` holds the running session for the whole process. The screen, the service and the notification
   buttons all go through it.
 - `timer/TimerService.kt` follows the session, plays the sounds and updates the notification.
+- `timer/TimerNotifications.kt` has the two looks of the notification. `TimerCard.kt` is the one that pops up.
 - `cue/` has the sounds, `PlanStore.kt` the saved times, and `ui/` the two screens.
 
 ## Rules
@@ -15,7 +16,11 @@ A single-module Compose app. `README.md` says what it does, and `just` lists the
 - Android 17 mutes background sounds unless a foreground service was started with the app on screen. Call
   `startForeground` only from `onStartCommand`, and change the notification with `notify`. Starting it again from the
   background takes the right to play sounds away.
-- No text in the interface. Use icons, digits and emoji. Every control still needs a content description.
+- No text on the screens. Use icons and digits. Every control still needs a content description.
+- Android drops the countdown in the status bar for a notification with its own layout or a coloured background. So the
+  card is only up for a few seconds, and a plain Live Update takes its place.
+- A button in the notification must not move or remove what is under the finger. A silent update removes a card that has
+  popped up.
 - Orange is the set and blue is the rest, everywhere. The icon and the shape of the ring say the same without colour.
 - The wheels move in steps of 5 seconds and keep their momentum. Material's `ScrollField` does not.
 - Stop shows only while paused, in the app and in the notification, so that a stray tap can't lose the set count.
