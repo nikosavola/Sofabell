@@ -1,0 +1,144 @@
+package fi.nikosavola.kellotus.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.ScrollFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
+import kotlin.math.abs
+import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
+
+/** Enough rows to never reach an end. */
+private const val ROWS = 100_000
+private const val WHEEL_LIMIT = 60
+private val ROW_HEIGHT = 52.dp
+internal val WHEEL_HEIGHT = ROW_HEIGHT * 3
+
+/** A wheel with every [step]th number below 60. */
+@Stable
+internal class WheelState(val list: LazyListState, val step: Int) {
+  val options = WHEEL_LIMIT / step
+
+  /** The number in the middle. */
+  val value by derivedStateOf { numberAt(middleRow) }
+
+  private val middleRow: Int
+    get() =
+      with(list.layoutInfo) {
+        val middle = (viewportStartOffset + viewportEndOffset) / 2
+        visibleItemsInfo.minByOrNull { abs(it.offset + it.size / 2 - middle) }?.index
+      } ?: list.firstVisibleItemIndex
+
+  fun numberAt(row: Int): Int = row % options * step
+
+  suspend fun spinTo(number: Int) {
+    list.animateScrollToItem(middleRow + (number - value) / step)
+  }
+}
+
+@Composable
+internal fun rememberWheelState(number: Int, step: Int): WheelState {
+  val options = WHEEL_LIMIT / step
+  val list = rememberLazyListState(ROWS / 2 / options * options + number / step)
+  return remember(list, step) { WheelState(list, step) }
+}
+
+/**
+ * Looks like Material's ScrollField, which stops after every row. This one keeps its momentum, so a
+ * flick reaches the far numbers.
+ */
+@Composable
+internal fun Wheel(
+  state: WheelState,
+  label: String,
+  colors: PhaseColors,
+  modifier: Modifier = Modifier,
+) {
+  val haptics = LocalHapticFeedback.current
+  LaunchedEffect(state, haptics) {
+    snapshotFlow { state.value }
+      .drop(1)
+      .collect { haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick) }
+  }
+  val scope = rememberCoroutineScope()
+  BoxWithConstraints(
+    modifier.clearAndSetSemantics {
+      contentDescription = label
+      stateDescription = state.value.toString()
+      progressBarRangeInfo =
+        ProgressBarRangeInfo(
+          current = state.value.toFloat(),
+          range = 0f..(WHEEL_LIMIT - state.step).toFloat(),
+          steps = state.options - 2,
+        )
+      setProgress {
+        scope.launch { state.spinTo((it / state.step).roundToInt() * state.step) }
+        true
+      }
+    },
+  ) {
+    LazyColumn(
+      state = state.list,
+      contentPadding = PaddingValues(vertical = (maxHeight - ROW_HEIGHT) / 2),
+      flingBehavior = rememberSnapFlingBehavior(state.list),
+    ) {
+      items(ROWS) { row ->
+        WheelRow(state.numberAt(row), selected = state.numberAt(row) == state.value, colors) {
+          scope.launch { state.list.animateScrollToItem(row) }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun WheelRow(number: Int, selected: Boolean, colors: PhaseColors, onClick: () -> Unit) {
+  Box(
+    Modifier.fillMaxWidth()
+      .height(ROW_HEIGHT)
+      .clickable(interactionSource = null, indication = null, onClick = onClick)
+      // The digits in the middle are taller than a row.
+      .wrapContentHeight(unbounded = true),
+    contentAlignment = Alignment.Center,
+  ) {
+    ScrollFieldDefaults.Item(
+      index = number,
+      selected = selected,
+      colors =
+        ScrollFieldDefaults.colors(
+          containerColor = Color.Transparent,
+          contentColor = colors.onContainer.copy(alpha = 0.4f),
+          selectedContentColor = colors.onContainer,
+        ),
+    )
+  }
+}

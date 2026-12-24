@@ -1,0 +1,60 @@
+package fi.nikosavola.kellotus
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.media.AudioManager
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fi.nikosavola.kellotus.timer.TimerService
+import fi.nikosavola.kellotus.ui.KellotusActions
+import fi.nikosavola.kellotus.ui.KellotusScreen
+import fi.nikosavola.kellotus.ui.KellotusTheme
+import kotlinx.coroutines.launch
+
+class MainActivity : ComponentActivity() {
+  private val app by lazy { application as KellotusApp }
+
+  // The timer starts whatever the answer is. It only waits, so the question can't eat into the set.
+  private val askToNotify = registerForActivityResult(RequestPermission()) { startTimer() }
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    enableEdgeToEdge()
+    volumeControlStream = AudioManager.STREAM_MUSIC
+    val actions =
+      KellotusActions(
+        onIntervalChange = { phase, change ->
+          app.scope.launch { app.planStore.update(phase, change) }
+        },
+        onPreview = { app.cues.play(it) },
+        onStart = { askToNotify.launch(Manifest.permission.POST_NOTIFICATIONS) },
+        onTogglePause = app.timer::togglePause,
+        onSkip = app.timer::skip,
+        onStop = app.timer::stop,
+      )
+    setContent {
+      val plan by app.plan.collectAsStateWithLifecycle()
+      val session by app.timer.session.collectAsStateWithLifecycle()
+      KellotusTheme { KellotusScreen(plan, session, app.timer.now, actions) }
+    }
+  }
+
+  private fun startTimer() {
+    app.timer.start(app.plan.value ?: return)
+    TimerService.start(this)
+  }
+
+  companion object {
+    fun intent(context: Context): Intent =
+      Intent(context, MainActivity::class.java)
+        .setAction(Intent.ACTION_MAIN)
+        .addCategory(Intent.CATEGORY_LAUNCHER)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+  }
+}
