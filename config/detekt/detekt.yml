@@ -1,0 +1,137 @@
+# Detekt configuration.
+#
+# `allRules = true` is set in the root build.gradle.kts, like enabling clippy's pedantic, nursery
+# and cargo groups. This file turns off only the rules that conflict with deliberate project
+# choices: Jetpack Compose, ktfmt as the sole formatting authority, and the Android ContentProvider,
+# Wearable and FFI style. The FFI `allow`s in core/Cargo.toml mirror them. Everything else detekt
+# offers stays on.
+#
+# detekt 2.0 has no top-level `build:` block. The Gradle plugin fails on any finding by default
+# (ignoreFailures=false), which is the same as maxIssues=0.
+comments:
+  active: true
+  # Public API is documented where it helps, not exhaustively, so KDoc is not required on every
+  # public declaration (composables, data classes, simple helpers).
+  UndocumentedPublicClass:
+    active: false
+  UndocumentedPublicFunction:
+    active: false
+  UndocumentedPublicProperty:
+    active: false
+  # These are detekt 2.0's DocumentationOverPrivate rules, formerly CommentOverPrivate.
+  DocumentationOverPrivateFunction:
+    active: false
+  DocumentationOverPrivateProperty:
+    active: false
+  AbsentOrWrongFileLicense:
+    active: false
+complexity:
+  active: true
+  LongMethod:
+    active: true
+    allowedLines: 60
+    # Composable bodies are declarative UI trees, so length is not a complexity signal there.
+    ignoreAnnotated: ['Composable']
+  CyclomaticComplexMethod:
+    active: true
+    allowedComplexity: 15
+    # Test fakes dispatch on many cases by design.
+    excludes: ['**/test/**', '**/androidTest/**']
+  NestedBlockDepth:
+    active: true
+    allowedDepth: 4
+  # Composables legitimately take many parameters (hoisted state and event callbacks), for example
+  # ReviewAnswer and DeckSelectionTree.
+  LongParameterList:
+    active: true
+    allowedFunctionParameters: 7
+    allowedConstructorParameters: 8
+    ignoreDefaultParameters: true
+  LargeClass:
+    active: false
+  TooManyFunctions:
+    active: false
+  # Under allRules, detekt 2.0 adds a second complexity metric on top of CyclomaticComplexMethod and
+  # LongMethod, which we already tune. It flags the same deliberately dense ContentProvider and
+  # Compose methods, such as fetchDueBatch and addDeckNodeViews. One complexity gate is enough.
+  CognitiveComplexMethod:
+    active: false
+  # The duplicated literals are short ContentProvider path segments and column keys. Hoisting each
+  # into a constant adds more noise than it removes.
+  StringLiteralDuplication:
+    active: false
+  # Labels are used only to break out of nested loops.
+  LabeledExpression:
+    active: false
+naming:
+  active: true
+  # Composables are PascalCase, so allow an uppercase first letter.
+  FunctionNaming:
+    active: true
+    functionPattern: '[a-zA-Z][a-zA-Z0-9]*'
+  # Descriptive test names such as writeAnswersBack_perAnswerOutcomes_areIndependent exceed 30
+  # characters by design.
+  FunctionNameMaxLength:
+    active: false
+style:
+  active: true
+  MagicNumber:
+    active: false
+  ReturnCount:
+    active: false
+  LoopWithTooManyJumpStatements:
+    active: false
+  WildcardImport:
+    active: false
+  # NOTE: and TODO-style comments are deliberate, for example as hand-off markers.
+  ForbiddenComment:
+    active: false
+  # @Preview composables are entry points for the IDE and screenshot tooling, not dead code.
+  UnusedPrivateFunction:
+    active: true
+    ignoreAnnotated: ['Preview']
+  # The rules below are new in 2.0 or off by default and allRules switched them on. Each conflicts
+  # with a deliberate choice, like the ktlint disables in .editorconfig.
+  # ktfmt owns formatting, including multiline raw-string indentation in the CardBitmapRenderer HTML.
+  # We put the companion object at the top, but ClassOrdering wants it after the methods.
+  ClassOrdering:
+    active: false
+  # Small related types share a file, such as the models in Models.kt.
+  OneTopLevelClassOrObjectPerFile:
+    active: false
+  # ankidroid-provider uses explicit API mode, which requires the modifier this rule calls redundant.
+  RedundantVisibilityModifier:
+    active: false
+  # Raw strings would not make the escaped base64 and regex strings clearer.
+  StringShouldBeRawString:
+    active: false
+  # SyncSummary is a small data class with a computed message(), which is deliberate.
+  DataClassContainsFunctions:
+    active: false
+exceptions:
+  active: true
+  # ContentProvider and Wearable Data Layer calls throw broad exceptions that we catch and log on
+  # purpose. The app is offline-first, so a failure is retried later, not propagated.
+  TooGenericExceptionCaught:
+    active: false
+  SwallowedException:
+    active: false
+potential-bugs:
+  active: true
+  # lateinit is idiomatic for Android views and services set up in onCreate or onBind. It is off by
+  # default and allRules turned it on.
+  LateinitUsage:
+    active: false
+standard-library:
+  # The rule counts the CSS and JS in the card renderer's raw strings as mis-indented.
+  MultilineRawStringIndentation:
+    active: false
+Compose:
+  # PhoneViewModel is a plain Compose state holder for one screen, and its private section
+  # composables read it directly. Hoisting each field would add parameters without isolating state.
+  ViewModelForwarding:
+    active: false
+  # Strong skipping is on by default with the Kotlin 2 Compose compiler, so List parameters are
+  # not a recomposition hazard.
+  UnstableCollections:
+    active: false

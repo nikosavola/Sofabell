@@ -1,0 +1,92 @@
+import java.util.Properties
+
+plugins {
+  alias(libs.plugins.android.application)
+  alias(libs.plugins.compose.compiler)
+  alias(libs.plugins.ktfmt)
+  alias(libs.plugins.ktlint)
+  alias(libs.plugins.detekt)
+}
+
+android {
+  namespace = "fi.nikosavola.kellotus"
+  compileSdk { version = release(37) { minorApiLevel = 2 } }
+
+  defaultConfig {
+    applicationId = "fi.nikosavola.kellotus"
+    minSdk = 33
+    targetSdk = 37
+    versionCode = 1
+    versionName = "0.1.0"
+  }
+
+  androidResources { localeFilters += "en" }
+
+  signingConfigs {
+    val keyProperties = rootProject.file("keystore.properties")
+    if (keyProperties.exists()) {
+      create("upload") {
+        val key = Properties()
+        keyProperties.inputStream().use { key.load(it) }
+        storeFile = rootProject.file(requireNotNull(key.getProperty("storeFile")))
+        storePassword = key.getProperty("storePassword")
+        keyAlias = key.getProperty("keyAlias")
+        keyPassword = key.getProperty("keyPassword")
+      }
+    }
+  }
+
+  buildTypes {
+    release {
+      isMinifyEnabled = true
+      isShrinkResources = true
+      proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+      // Without an upload key the release build is still installable by hand.
+      signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
+    }
+  }
+
+  compileOptions {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+  }
+
+  buildFeatures { compose = true }
+
+  testOptions { unitTests { isIncludeAndroidResources = true } }
+}
+
+kotlin { jvmToolchain(21) }
+
+ktfmt { googleStyle() }
+
+detekt {
+  buildUponDefaultConfig = true
+  allRules = true
+  config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+}
+
+dependencies {
+  implementation(platform(libs.compose.bom))
+  implementation(libs.androidx.activity.compose)
+  implementation(libs.androidx.core.ktx)
+  implementation(libs.androidx.datastore.preferences)
+  implementation(libs.androidx.lifecycle.process)
+  implementation(libs.androidx.lifecycle.runtime.compose)
+  implementation(libs.androidx.lifecycle.service)
+  implementation(libs.compose.foundation)
+  implementation(libs.compose.material3)
+  implementation(libs.compose.ui)
+  implementation(libs.kotlinx.coroutines.android)
+
+  testImplementation(platform(libs.compose.bom))
+  testImplementation(libs.androidx.test.core)
+  testImplementation(libs.compose.ui.test.junit4)
+  testImplementation(libs.junit)
+  testImplementation(libs.kotlinx.coroutines.test)
+  testImplementation(libs.robolectric)
+  debugImplementation(platform(libs.compose.bom))
+  debugImplementation(libs.compose.ui.test.manifest)
+
+  detektPlugins(libs.compose.rules.detekt)
+}
