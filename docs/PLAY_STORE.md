@@ -58,6 +58,10 @@ Everything is in `fastlane/metadata/android/en-US/`, which F-Droid reads too.
 Data safety only counts what leaves the phone. The app has no internet permission, and the times and sounds stay in its
 own storage. Android's backup of them goes to the user's own account, not to the developer.
 
+Passing data to another app on the phone counts as sharing, and an assistant can read the state of the timer through the
+[app functions](#app-functions). It only does so when the user asks it to, and the form leaves out transfers that the
+user starts.
+
 The health form is required for every app, with or without health features. The app does not record workouts, but it is
 made for them and listed under Health & Fitness, so Activity and Fitness is the consistent answer. The description ends
 with the "not a medical device" sentence that the health policy asks for.
@@ -89,7 +93,7 @@ Type: special use. Use case, if none in the list fits: "Workout interval timer".
 Description:
 
 ```text
-Kellotus is a gym interval timer. The user presses play to start a set timer and a rest timer that take turns. The foreground service keeps the two timers running and plays the sound the user chose at the end of each one, also while the screen is off or another app is open. It starts only when the user presses play, shows a notification with the time left and pause and skip buttons, and ends as soon as the user stops the timer.
+Kellotus is a gym interval timer. The user presses play to start a set timer and a rest timer that take turns. The foreground service keeps the two timers running and plays the sound the user chose at the end of each one, also while the screen is off or another app is open. It starts only when the user presses play or asks an assistant on the phone to start the timer, shows a notification with the time left and pause and skip buttons, and ends as soon as the user stops the timer.
 ```
 
 Impact if the task is deferred or interrupted:
@@ -107,6 +111,33 @@ No other type fits. The app does not play media continuously, so mediaPlayback w
 The video has to show the steps that start the service. Record it on a phone, with the sound: press play, open another
 app, wait for the sound and the card at the end of the set, open the notifications, turn the screen off and on, go back
 to the app, pause and stop. Upload it to YouTube as unlisted. Timers of 15 seconds keep it short.
+
+## App functions
+
+`TimerFunctionService` is exported for assistants, behind the system permission `BIND_APP_FUNCTION_SERVICE`. They can
+start, pause, resume, skip, stop and read the timer. The library adds no permissions. Play has no form for this.
+
+Gemini only calls the functions of apps in its developer preview. Once the app exists in Play Console:
+
+1. [Apply for the preview](https://connected.google.com/console/help/?apply).
+2. Create a connected app in the [Connected Console](https://connected.google.com/console), with Android MCP as the
+   connection type, and link it to the Play app. The category, the type and the link can't be changed later.
+3. Fill in the app details below, before uploading a bundle with the functions. A bundle uploaded earlier is not picked
+   up.
+4. Upload the bundle to a testing track, submit the connected app and test it with Gemini on a phone.
+
+| Field | Value |
+| --- | --- |
+| Icon | `fastlane/metadata/android/en-US/images/icon.png` |
+| Description | Starts and controls a gym timer in which a set and a rest take turns. |
+| Capability | Start a set and rest timer with the lengths you want |
+| Capability | Pause, resume, skip or stop the timer |
+| Capability | Tell which set you are on and how much time is left |
+| Example prompt | `@Kellotus start sets of 40 seconds with 20 seconds of rest` |
+| Example prompt | `@Kellotus which set am I on?` |
+| Example prompt | `Pause my timer in Kellotus` |
+| Policy URL | <https://nikosavola.github.io/Kellotus/privacy.html> |
+| Terms of Service URL | Open, there are no terms of service yet |
 
 ## Accessibility
 
@@ -138,6 +169,7 @@ guidelines have these minimums:
 
 - [Foreground services](https://support.google.com/googleplay/android-developer/answer/13392821)
 - [Privacy policy and app content](https://support.google.com/googleplay/android-developer/answer/9859455)
+- [App functions with Gemini](https://developer.android.com/ai/appfunctions/create-manage-connected-apps)
 - [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469)
 - [Health apps declaration](https://support.google.com/googleplay/android-developer/answer/14738291)
 - [Health content policy](https://support.google.com/googleplay/android-developer/answer/12261419)
