@@ -18,6 +18,7 @@ android {
     targetSdk = 37
     versionCode = 1
     versionName = "0.1.0"
+    testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
   androidResources { localeFilters += "en" }
@@ -88,6 +89,10 @@ dependencies {
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)
   testImplementation(libs.robolectric)
+  androidTestImplementation(platform(libs.compose.bom))
+  androidTestImplementation(libs.androidx.test.runner)
+  androidTestImplementation(libs.compose.ui.test.accessibility)
+  androidTestImplementation(libs.compose.ui.test.junit4)
   debugImplementation(platform(libs.compose.bom))
   debugImplementation(libs.compose.ui.test.manifest)
 
