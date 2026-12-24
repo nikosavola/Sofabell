@@ -25,6 +25,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -129,13 +130,27 @@ fun SetupScreen(plan: Plan, actions: KellotusActions, modifier: Modifier = Modif
       Row(horizontalArrangement = Arrangement.spacedBy(GAP)) {
         card(Phase.WORK, Modifier.weight(1f).fillMaxHeight())
         card(Phase.REST, Modifier.weight(1f).fillMaxHeight())
-        StartButton(actions.onStart, Modifier.width(96.dp).fillMaxHeight())
+        Column(
+          Modifier.width(96.dp),
+          verticalArrangement = Arrangement.spacedBy(CUE_GAP),
+          horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+          StartButton(actions.onStart, Modifier.weight(1f).fillMaxWidth())
+          PrivacyButton(actions.onOpenPrivacy)
+        }
       }
     } else {
       Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
         card(Phase.WORK, Modifier.weight(1f).fillMaxWidth())
         card(Phase.REST, Modifier.weight(1f).fillMaxWidth())
-        StartButton(actions.onStart, Modifier.height(96.dp).fillMaxWidth())
+        Row(
+          Modifier.height(96.dp),
+          horizontalArrangement = Arrangement.spacedBy(CUE_GAP),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          StartButton(actions.onStart, Modifier.weight(1f).fillMaxHeight())
+          PrivacyButton(actions.onOpenPrivacy)
+        }
       }
     }
   }
@@ -161,6 +176,18 @@ private fun StartButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
       painterResource(R.drawable.ic_play_arrow),
       stringResource(R.string.start),
       Modifier.size(56.dp),
+    )
+  }
+}
+
+/** Google Play wants the policy to be within reach in the app too. */
+@Composable
+private fun PrivacyButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+  IconButton(onClick, modifier.size(MIN_TARGET)) {
+    Icon(
+      painterResource(R.drawable.ic_privacy_tip),
+      stringResource(R.string.privacy),
+      tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
   }
 }

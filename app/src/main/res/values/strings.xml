@@ -22,6 +22,9 @@
     <string name="cue_chime">Chime</string>
     <string name="cue_siren">Siren</string>
 
+    <string name="privacy">Privacy policy</string>
+    <string name="privacy_url" translatable="false">https://nikosavola.github.io/Kellotus/privacy.html</string>
+
     <string name="start">Start</string>
     <string name="pause">Pause</string>
     <string name="resume">Resume</string>

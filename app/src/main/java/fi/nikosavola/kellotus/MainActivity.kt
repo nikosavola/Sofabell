@@ -1,15 +1,18 @@
 package fi.nikosavola.kellotus
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.runtime.getValue
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.nikosavola.kellotus.timer.TimerService
 import fi.nikosavola.kellotus.ui.KellotusActions
@@ -33,6 +36,7 @@ class MainActivity : ComponentActivity() {
           app.scope.launch { app.planStore.update(phase, change) }
         },
         onPreview = { app.cues.play(it) },
+        onOpenPrivacy = ::openPrivacyPolicy,
         onStart = { askToNotify.launch(Manifest.permission.POST_NOTIFICATIONS) },
         onTogglePause = app.timer::togglePause,
         onSkip = app.timer::skip,
@@ -48,6 +52,16 @@ class MainActivity : ComponentActivity() {
   private fun startTimer() {
     app.timer.start(app.plan.value ?: return)
     TimerService.start(this)
+  }
+
+  /** The app has no internet permission, so the policy opens in the browser. */
+  private fun openPrivacyPolicy() {
+    val url = getString(R.string.privacy_url)
+    try {
+      startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+    } catch (_: ActivityNotFoundException) {
+      Toast.makeText(this, url, Toast.LENGTH_LONG).show()
+    }
   }
 
   companion object {

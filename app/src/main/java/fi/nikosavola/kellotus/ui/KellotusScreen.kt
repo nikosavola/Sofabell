@@ -24,6 +24,7 @@ private const val INITIAL_SCALE = 0.9f
 data class KellotusActions(
   val onIntervalChange: (Phase, (Interval) -> Interval) -> Unit = { _, _ -> },
   val onPreview: (Cue) -> Unit = {},
+  val onOpenPrivacy: () -> Unit = {},
   val onStart: () -> Unit = {},
   val onTogglePause: () -> Unit = {},
   val onSkip: () -> Unit = {},

@@ -19,11 +19,13 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import fi.nikosavola.kellotus.MainActivity
 import fi.nikosavola.kellotus.timer.Phase
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 
 private const val READABLE_CONTRAST = 4.5f
 
@@ -55,6 +57,13 @@ class SetupScreenTest {
     control("Horn").assert(expectValue(SemanticsProperties.Role, Role.RadioButton))
     control("Done").performClick()
     control("Sound after set: Bell").assertExists()
+  }
+
+  @Test
+  fun `the privacy policy opens in the browser`() {
+    control("Privacy policy").performClick()
+    val opened = shadowOf(rule.activity).nextStartedActivity
+    assertEquals("https://nikosavola.github.io/Kellotus/privacy.html", opened.dataString)
   }
 
   @Test
