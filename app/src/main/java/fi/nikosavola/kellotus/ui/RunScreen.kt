@@ -75,6 +75,7 @@ private const val MAIN_WEIGHT = 2f
 // Shares of the ring's diameter.
 private const val ICON_FRACTION = 0.16f
 private const val TEXT_FRACTION = 0.68f
+private const val SET_FRACTION = 0.15f
 
 /** The current timer in its own colour, big enough to read from the bench. */
 @Composable
@@ -110,7 +111,10 @@ fun RunScreen(
           Box(Modifier.weight(1f), Alignment.Center) { Controls(session.isPaused, colors, actions) }
         }
       } else {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+          verticalArrangement = Arrangement.spacedBy(16.dp),
+          horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
           ring(Modifier.weight(1f).fillMaxWidth())
           Controls(session.isPaused, colors, actions)
         }
@@ -181,7 +185,11 @@ private fun Countdown(session: Session, time: () -> Duration, ringSize: Dp) {
     Text(
       "#$set",
       Modifier.semantics { contentDescription = setLabel },
-      style = MaterialTheme.typography.displaySmallEmphasized,
+      style =
+        MaterialTheme.typography.displaySmallEmphasized.copy(
+          fontSize = with(LocalDensity.current) { (ringSize * SET_FRACTION).toSp() },
+          lineHeight = 1.em,
+        ),
     )
   }
 }
