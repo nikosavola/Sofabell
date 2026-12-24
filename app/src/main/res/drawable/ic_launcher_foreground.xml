@@ -10,7 +10,7 @@
         android:strokeWidth="5"
         android:strokeColor="#FFFFFF" />
     <path
-        android:pathData="M48,27L60,27M74,37L77,34"
+        android:pathData="M48,27L60,27"
         android:strokeWidth="5"
         android:strokeColor="#FFFFFF"
         android:strokeLineCap="round" />
