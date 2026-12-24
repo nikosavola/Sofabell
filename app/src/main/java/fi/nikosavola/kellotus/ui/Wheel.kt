@@ -37,16 +37,17 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
-/** Enough rows to never reach an end. */
-private const val ROWS = 100_000
+/** Enough to never reach an end. */
+private const val ENDLESS_ROWS = 100_000
 private const val WHEEL_LIMIT = 60
 private val ROW_HEIGHT = 52.dp
 internal val WHEEL_HEIGHT = ROW_HEIGHT * 3
 
-/** A wheel with every [step]th number below 60. */
+/** A wheel with every [step]th number below 60, starting over after the last one if it [loops]. */
 @Stable
-internal class WheelState(val list: LazyListState, val step: Int) {
+internal class WheelState(val list: LazyListState, val step: Int, loops: Boolean) {
   val options = WHEEL_LIMIT / step
+  val rows = if (loops) ENDLESS_ROWS else options
 
   /** The number in the middle. */
   val value by derivedStateOf { numberAt(middleRow) }
@@ -66,10 +67,11 @@ internal class WheelState(val list: LazyListState, val step: Int) {
 }
 
 @Composable
-internal fun rememberWheelState(number: Int, step: Int): WheelState {
+internal fun rememberWheelState(number: Int, step: Int, loops: Boolean): WheelState {
   val options = WHEEL_LIMIT / step
-  val list = rememberLazyListState(ROWS / 2 / options * options + number / step)
-  return remember(list, step) { WheelState(list, step) }
+  val firstRow = if (loops) ENDLESS_ROWS / 2 / options * options else 0
+  val list = rememberLazyListState(firstRow + number / step)
+  return remember(list, step, loops) { WheelState(list, step, loops) }
 }
 
 /**
@@ -111,7 +113,7 @@ internal fun Wheel(
       contentPadding = PaddingValues(vertical = (maxHeight - ROW_HEIGHT) / 2),
       flingBehavior = rememberSnapFlingBehavior(state.list),
     ) {
-      items(ROWS) { row ->
+      items(state.rows) { row ->
         WheelRow(state.numberAt(row), selected = state.numberAt(row) == state.value, colors) {
           scope.launch { state.list.animateScrollToItem(row) }
         }
@@ -136,7 +138,7 @@ private fun WheelRow(number: Int, selected: Boolean, colors: PhaseColors, onClic
       colors =
         ScrollFieldDefaults.colors(
           containerColor = Color.Transparent,
-          contentColor = colors.onContainer.copy(alpha = 0.4f),
+          contentColor = colors.onContainer.copy(alpha = 0.6f),
           selectedContentColor = colors.onContainer,
         ),
     )

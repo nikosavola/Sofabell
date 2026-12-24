@@ -297,8 +297,9 @@ private fun CueRow(
 @Composable
 private fun LengthWheels(length: Duration, colors: PhaseColors, onChange: (Duration) -> Unit) {
   val initial = rememberSaveable { length.inWholeSeconds.toInt() }
-  val minutes = rememberWheelState(initial / SECONDS_PER_MINUTE, step = 1)
-  val seconds = rememberWheelState(initial % SECONDS_PER_MINUTE, SECONDS_STEP)
+  // From 0 straight to 59 minutes would only ever be a slip.
+  val minutes = rememberWheelState(initial / SECONDS_PER_MINUTE, step = 1, loops = false)
+  val seconds = rememberWheelState(initial % SECONDS_PER_MINUTE, SECONDS_STEP, loops = true)
   val currentOnChange by rememberUpdatedState(onChange)
 
   LaunchedEffect(minutes, seconds) {
