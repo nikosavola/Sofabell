@@ -71,7 +71,7 @@ private val CONTROL_HEIGHT = 104.dp
 private val CONTROL_ICON_SIZE = 48.dp
 private val MAX_CONTROLS_WIDTH = 480.dp
 private const val SIDE_WEIGHT = 1f
-private const val MAIN_WEIGHT = 1.5f
+private const val MAIN_WEIGHT = 2f
 
 // Shares of the ring's diameter.
 private const val ICON_FRACTION = 0.16f
@@ -186,7 +186,10 @@ private fun Countdown(session: Session, time: () -> Duration, ringSize: Dp) {
   }
 }
 
-/** Stop, pause and skip, with pause the easiest to hit. */
+/**
+ * Pause and skip, or resume and stop. Only a paused workout can be stopped, so a stray tap never
+ * loses the set count.
+ */
 @Composable
 private fun Controls(
   isPaused: Boolean,
@@ -194,9 +197,8 @@ private fun Controls(
   actions: KellotusActions,
   modifier: Modifier = Modifier,
 ) {
-  val stop = stringResource(R.string.stop)
   val pause = stringResource(if (isPaused) R.string.resume else R.string.pause)
-  val pauseIcon = if (isPaused) R.drawable.ic_play_arrow else R.drawable.ic_pause
+  val stop = stringResource(R.string.stop)
   val skip = stringResource(R.string.skip)
   val side = colors.onScreen.copy(alpha = 0.2f) to colors.onScreen
   val main = colors.onScreen to colors.screen
@@ -205,9 +207,13 @@ private fun Controls(
     modifier = modifier.widthIn(max = MAX_CONTROLS_WIDTH),
     horizontalArrangement = Arrangement.spacedBy(8.dp),
   ) {
-    control(R.drawable.ic_stop, stop, side, SIDE_WEIGHT, actions.onStop)
-    control(pauseIcon, pause, main, MAIN_WEIGHT, actions.onTogglePause)
-    control(R.drawable.ic_skip_next, skip, side, SIDE_WEIGHT, actions.onSkip)
+    if (isPaused) {
+      control(R.drawable.ic_play_arrow, pause, main, MAIN_WEIGHT, actions.onTogglePause)
+      control(R.drawable.ic_stop, stop, side, SIDE_WEIGHT, actions.onStop)
+    } else {
+      control(R.drawable.ic_pause, pause, main, MAIN_WEIGHT, actions.onTogglePause)
+      control(R.drawable.ic_skip_next, skip, side, SIDE_WEIGHT, actions.onSkip)
+    }
   }
 }
 

@@ -99,13 +99,14 @@ class TimerNotifications(private val context: Context) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
       setStyle(metrics(session, moment))
     }
+    // The same buttons in the same places as in the app.
     if (session.isPaused) {
       addAction(R.drawable.ic_play_arrow, PLAY_EMOJI, TimerAction.TOGGLE_PAUSE)
+      addAction(R.drawable.ic_stop, STOP_EMOJI, TimerAction.STOP)
     } else {
       addAction(R.drawable.ic_pause, PAUSE_EMOJI, TimerAction.TOGGLE_PAUSE)
+      addAction(R.drawable.ic_skip_next, SKIP_EMOJI, TimerAction.SKIP)
     }
-    addAction(R.drawable.ic_skip_next, SKIP_EMOJI, TimerAction.SKIP)
-    addAction(R.drawable.ic_stop, STOP_EMOJI, TimerAction.STOP)
   }
 
   @RequiresApi(Build.VERSION_CODES.CINNAMON_BUN)

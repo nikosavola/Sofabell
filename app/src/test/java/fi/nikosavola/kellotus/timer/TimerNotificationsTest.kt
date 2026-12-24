@@ -1,7 +1,6 @@
 package fi.nikosavola.kellotus.timer
 
 import android.app.Notification
-import android.app.PendingIntent
 import android.content.Context
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
@@ -47,20 +46,17 @@ class TimerNotificationsTest {
   fun `the buttons control the timer`() {
     val timer = (context as KellotusApp).timer
     timer.start(Plan.DEFAULT)
-    val (pause, skip, stop) =
-      notifications.build(timer.session.value, timer.now(), quiet = true).actions.map {
-        it.actionIntent
-      }
-    press(pause)
-    assertTrue(timer.session.value?.isPaused == true)
-    press(skip)
+    press(timer, button = 1)
     assertEquals(Phase.REST, timer.session.value?.momentAt(timer.now())?.phase)
-    press(stop)
+    press(timer, button = 0)
+    assertTrue(timer.session.value?.isPaused == true)
+    press(timer, button = 1)
     assertNull(timer.session.value)
   }
 
-  private fun press(button: PendingIntent) {
-    button.send()
+  private fun press(timer: GymTimer, button: Int) {
+    val notification = notifications.build(timer.session.value, timer.now(), quiet = true)
+    notification.actions[button].actionIntent.send()
     shadowOf(Looper.getMainLooper()).idle()
   }
 }

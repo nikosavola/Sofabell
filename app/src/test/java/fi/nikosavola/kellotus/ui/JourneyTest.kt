@@ -110,8 +110,9 @@ class JourneyTest(
   @Test
   fun `end the workout`() {
     journey.tap(Regex("^Start$"))
+    journey.tap(Regex("^Pause$"))
     journey.tap(Regex("^Stop$"))
     journey.await(Regex("^Start$"))
-    finish("stop", taps = 2)
+    finish("stop", taps = 3)
   }
 }
