@@ -20,12 +20,11 @@ Without `keystore.properties` a release build is unsigned.
 | --- | --- |
 | GitHub release | The release key |
 | F-Droid | The release key, after F-Droid has built the same APK |
-| Google Play | Google's key by default. The release key is then only the upload key |
+| Google Play | Google's key. The release key is only the upload key |
 
-Google makes its key when the app is created and never hands it out, so an APK can't be signed with it outside Play. An
-app from Play and one from F-Droid then can't update each other. To have one certificate everywhere, choose Change key
-on the Play app signing page and give Play a copy of the release key. That is possible until the first release to open
-testing or production, and leaves out Google's quantum-safe signature.
+Google makes its key when the app is created and keeps it, so there is no second key to look after, and Google can
+replace a lost upload key. An app from Play and one from GitHub or F-Droid can't update each other. Changing between
+them needs an uninstall.
 
 ## Developer verification
 
