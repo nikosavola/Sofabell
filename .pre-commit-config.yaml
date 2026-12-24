@@ -1,4 +1,6 @@
 # Runs with prek, which starts hooks of the same priority together.
+# F-Droid's own tool formats the recipe.
+exclude: ^metadata/
 repos:
   - repo: local
     hooks:
