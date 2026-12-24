@@ -47,7 +47,7 @@ The JVM tests don't cover sounds, notifications or the screen being off. For bac
 `adb shell cmd audio set-enable-hardening throw`, start the timer, leave the app, and look for the app's `CONTROL_AUDIO`
 entry in `adb shell cmd appops get fi.nikosavola.kellotus`. A `rejectTime` there means the sound was muted.
 
-The app functions need Android 16. List them with
+The app functions need Android 16, and adb can only reach them on Android 17. List them with
 `adb shell cmd app_function list-app-functions --package fi.nikosavola.kellotus`, and call one with:
 
 ```sh
