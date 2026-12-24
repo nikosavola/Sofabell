@@ -9,6 +9,7 @@ A single-module Compose app. `README.md` says what it does, and `just` lists the
   buttons all go through it.
 - `timer/TimerService.kt` follows the session, plays the sounds and updates the notification.
 - `timer/TimerNotifications.kt` has the two looks of the notification. `TimerCard.kt` is the one that pops up.
+- `assistant/TimerFunctions.kt` has the app functions, which let an assistant run the timer.
 - `cue/` has the sounds, `PlanStore.kt` the saved times, and `ui/` the two screens.
 
 ## Rules
@@ -16,6 +17,11 @@ A single-module Compose app. `README.md` says what it does, and `just` lists the
 - Android 17 mutes background sounds unless a foreground service was started with the app on screen. Call
   `startForeground` only from `onStartCommand`, and change the notification with `notify`. Starting it again from the
   background takes the right to play sounds away.
+- An assistant can start the timer with the app closed. That one is muted on Android 17 until the app has been opened,
+  which is why `MainActivity.onResume` starts the service again. No app function may start the service while a session
+  exists.
+- The KDoc in `TimerFunctions.kt` and `res/xml/app_metadata.xml` are what an assistant reads, so they describe behaviour
+  and limits to a caller. Omitted parameters arrive as null, whatever default the code declares.
 - No text on the screens. Use icons and digits. Every control still needs a content description.
 - Android drops the countdown in the status bar for a notification with its own layout or a coloured background. So the
   card is only up for a few seconds, and a plain Live Update takes its place.
@@ -40,3 +46,14 @@ A single-module Compose app. `README.md` says what it does, and `just` lists the
 The JVM tests don't cover sounds, notifications or the screen being off. For background sound, run
 `adb shell cmd audio set-enable-hardening throw`, start the timer, leave the app, and look for the app's `CONTROL_AUDIO`
 entry in `adb shell cmd appops get fi.nikosavola.kellotus`. A `rejectTime` there means the sound was muted.
+
+The app functions need Android 16. List them with
+`adb shell cmd app_function list-app-functions --package fi.nikosavola.kellotus`, and call one with:
+
+```sh
+adb shell "cmd app_function execute-app-function --package fi.nikosavola.kellotus --brief-yaml \
+    --function 'fi.nikosavola.kellotus.assistant.TimerFunctions#startTimer' --parameters '{\"setSeconds\":30}'"
+```
+
+`--pending-intent-path property/androidAppfunctionsReturnValue.property/openTimer` also opens the app, as an assistant
+would.

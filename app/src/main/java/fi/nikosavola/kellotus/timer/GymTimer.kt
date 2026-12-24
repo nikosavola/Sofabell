@@ -16,6 +16,14 @@ class GymTimer(val now: () -> Duration = { SystemClock.elapsedRealtime().millise
     session.value = Session(plan, startedAt = now())
   }
 
+  fun pause() {
+    session.update { it?.pause(now()) }
+  }
+
+  fun resume() {
+    session.update { it?.resume(now()) }
+  }
+
   fun togglePause() {
     session.update { it?.run { if (isPaused) resume(now()) else pause(now()) } }
   }

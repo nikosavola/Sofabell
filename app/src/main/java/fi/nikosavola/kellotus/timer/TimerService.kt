@@ -47,8 +47,8 @@ class TimerService : LifecycleService() {
     super.onStartCommand(intent, flags, startId)
     val isFirstStart = lastStartId == 0
     lastStartId = startId
-    // Only here, with the app on screen. Calling it again from the background would take away the
-    // service's while-in-use access, and Android 17 then mutes the sounds.
+    // Only here. Calling it again from the background would take away the service's while-in-use
+    // access, and Android 17 then mutes the sounds.
     ServiceCompat.startForeground(
       this,
       TimerNotifications.ID,
@@ -56,6 +56,8 @@ class TimerService : LifecycleService() {
       ServiceInfo.FOREGROUND_SERVICE_TYPE_MANIFEST,
     )
     if (isFirstStart) observe()
+    // The session can end before this start gets here.
+    if (app.timer.session.value == null) finish()
     // Restarted by the system, the service would have no session and no right to play sounds.
     return START_NOT_STICKY
   }
@@ -73,10 +75,7 @@ class TimerService : LifecycleService() {
 
   private suspend fun run(session: Session?) {
     if (session == null) {
-      showing?.cancel()
-      ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
-      // The id keeps the service alive when a new session was started in the meantime.
-      stopSelf(lastStartId)
+      finish()
       return
     }
     if (session.isPaused) wakeLock.release()
@@ -93,6 +92,13 @@ class TimerService : LifecycleService() {
         popUp = true
       },
     )
+  }
+
+  private fun finish() {
+    showing?.cancel()
+    ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+    // The id keeps the service alive when a new session was started in the meantime.
+    stopSelf(lastStartId)
   }
 
   private fun stayAwake(duration: Duration) {
@@ -133,7 +139,10 @@ class TimerService : LifecycleService() {
   }
 
   companion object {
-    /** Call with the app on screen. */
+    /**
+     * Call with the app on screen, or from the background for a new session only. Android 17 mutes
+     * that one until this is called again with the app on screen.
+     */
     fun start(context: Context) {
       ContextCompat.startForegroundService(context, Intent(context, TimerService::class.java))
     }

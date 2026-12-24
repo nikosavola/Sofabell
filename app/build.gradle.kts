@@ -3,6 +3,7 @@ import java.util.Properties
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.compiler)
+  alias(libs.plugins.ksp)
   alias(libs.plugins.ktfmt)
   alias(libs.plugins.ktlint)
   alias(libs.plugins.detekt)
@@ -73,6 +74,7 @@ detekt {
 dependencies {
   implementation(platform(libs.compose.bom))
   implementation(libs.androidx.activity.compose)
+  implementation(libs.androidx.appfunctions)
   implementation(libs.androidx.core.ktx)
   implementation(libs.androidx.datastore.preferences)
   implementation(libs.androidx.lifecycle.process)
@@ -82,6 +84,7 @@ dependencies {
   implementation(libs.compose.material3)
   implementation(libs.compose.ui)
   implementation(libs.kotlinx.coroutines.android)
+  ksp(libs.androidx.appfunctions.compiler)
 
   testImplementation(platform(libs.compose.bom))
   testImplementation(libs.androidx.test.core)

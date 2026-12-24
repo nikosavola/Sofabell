@@ -1,6 +1,7 @@
 package fi.nikosavola.kellotus
 
 import android.Manifest
+import android.app.PendingIntent
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -12,6 +13,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.runtime.getValue
+import androidx.core.app.PendingIntentCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.nikosavola.kellotus.timer.TimerService
@@ -49,6 +51,12 @@ class MainActivity : ComponentActivity() {
     }
   }
 
+  override fun onResume() {
+    super.onResume()
+    // A timer that an assistant started in the background may make sounds only after this.
+    if (app.timer.session.value != null) TimerService.start(this)
+  }
+
   private fun startTimer() {
     app.timer.start(app.plan.value ?: return)
     TimerService.start(this)
@@ -65,10 +73,13 @@ class MainActivity : ComponentActivity() {
   }
 
   companion object {
-    fun intent(context: Context): Intent =
-      Intent(context, MainActivity::class.java)
-        .setAction(Intent.ACTION_MAIN)
-        .addCategory(Intent.CATEGORY_LAUNCHER)
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    fun pendingIntent(context: Context): PendingIntent {
+      val intent =
+        Intent(context, MainActivity::class.java)
+          .setAction(Intent.ACTION_MAIN)
+          .addCategory(Intent.CATEGORY_LAUNCHER)
+          .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      return checkNotNull(PendingIntentCompat.getActivity(context, 0, intent, 0, false))
+    }
   }
 }

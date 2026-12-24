@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Read by assistants, together with the comments in TimerFunctions.kt. -->
+<AppFunctionAppMetadata xmlns:appfn="http://schemas.android.com/apk/androidx.appfunctions"
+    appfn:instructions="Gym interval timer. A set timer and a rest timer take turns, and a sound ends each one. The functions start, pause, resume, skip, stop and read that timer. There is only one timer at a time: 'stopTimer' comes before 'startTimer' when new lengths are wanted for a timer that is running or paused. On Android 17 and newer, a timer started while the app is closed makes no sound until the app is opened with 'openTimer' from the result." />

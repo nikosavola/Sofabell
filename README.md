@@ -12,8 +12,10 @@ until you stop. A sound of your choice ends each one, so you can leave the phone
 - With the screen off or another app open, the timer goes on. The time left stays in the status bar, and a card
   with pause and skip pops up at every change.
 - Skip ends a set early. Pause waits for as long as you like, and is also the way to stop.
+- On Android 16 and newer, assistants can start, pause, skip, stop and read the timer through
+  [app functions](https://developer.android.com/ai/appfunctions). Android only lets a few assistants use them so far.
 
-It needs Android 13 or newer. The countdown in the status bar needs Android 16.
+It needs Android 13 or newer. The countdown in the status bar and the app functions need Android 16.
 
 ## Development
 

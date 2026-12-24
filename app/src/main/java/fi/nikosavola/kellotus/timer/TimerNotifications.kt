@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.Context
 import android.graphics.drawable.Icon
 import android.os.Build
@@ -15,7 +14,6 @@ import androidx.core.app.NotificationCompat.Action
 import androidx.core.app.NotificationCompat.ProgressStyle
 import androidx.core.app.NotificationCompat.ProgressStyle.Segment
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.app.PendingIntentCompat
 import androidx.core.graphics.drawable.IconCompat
 import fi.nikosavola.kellotus.MainActivity
 import fi.nikosavola.kellotus.R
@@ -127,7 +125,7 @@ class TimerNotifications(private val context: Context) {
       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
       .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
       .setContentTitle(context.getString(R.string.work))
-      .setContentIntent(openApp())
+      .setContentIntent(MainActivity.pendingIntent(context))
       .setOngoing(true)
       .setSilent(silent)
 
@@ -156,9 +154,6 @@ class TimerNotifications(private val context: Context) {
       .setStyleHint(Action.STYLE_ICON_ONLY)
       .setEmphasisHint(emphasis)
       .build()
-
-  private fun openApp(): PendingIntent? =
-    PendingIntentCompat.getActivity(context, 0, MainActivity.intent(context), 0, false)
 
   companion object {
     const val ID = 1
