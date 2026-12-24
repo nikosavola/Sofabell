@@ -117,7 +117,7 @@ guidelines have these minimums:
 | A description for every control, different for each | Checked by `ScreenSweepTest` |
 | Text at twice the size without cut-offs | Checked by `ScreenSweepTest` |
 | Use without colour | The set and the rest also differ by icon, ring shape and vibration |
-| Keyboard | Tab reaches every control, and the arrow keys turn the wheels |
+| Keyboard | Tab reaches every control of the setup screen, and the arrow keys turn the wheels. Checked by `SetupScreenTest` |
 | Animations turned off | The ring stops waving and the countdown goes on |
 
 `just a11y SERIAL` runs the checks of Google's Accessibility Scanner on every screen of a device or emulator.

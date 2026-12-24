@@ -10,13 +10,17 @@ import androidx.compose.ui.test.SemanticsMatcher.Companion.keyNotDefined
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.hasRequestFocusAction
 import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import androidx.test.platform.app.InstrumentationRegistry
 import fi.nikosavola.kellotus.MainActivity
 import fi.nikosavola.kellotus.timer.Phase
 import org.junit.Assert.assertEquals
@@ -28,6 +32,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 
 private const val READABLE_CONTRAST = 4.5f
+private const val TAB_PRESSES = 8
 
 @RunWith(RobolectricTestRunner::class)
 class SetupScreenTest {
@@ -46,6 +51,36 @@ class SetupScreenTest {
     minutes.assert(hasStateDescription("0")).assertIsFocused()
     minutes.performKeyInput { pressKey(Key.DirectionUp) }
     minutes.assert(hasStateDescription("0")).assertIsNotFocused()
+  }
+
+  @OptIn(ExperimentalTestApi::class)
+  @Test
+  fun `tab reaches every control in reading order`() {
+    // Buttons only take the focus while a keyboard is in use, not after a touch.
+    InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+    rule.activityRule.scenario.recreate()
+    val labels = SemanticsProperties.ContentDescription
+    val controls = rule.onAllNodes(hasRequestFocusAction()).fetchSemanticsNodes()
+    control("Privacy policy").requestFocus()
+    val reached =
+      List(TAB_PRESSES) {
+        rule.onRoot().performKeyInput { pressKey(Key.Tab) }
+        rule.onNode(isFocused()).fetchSemanticsNode().config[labels].single()
+      }
+    assertEquals(
+      listOf(
+        "Sound after set: Bell",
+        "Minutes of set",
+        "Seconds of set",
+        "Sound after rest: Whistle",
+        "Minutes of rest",
+        "Seconds of rest",
+        "Start",
+        "Privacy policy",
+      ),
+      reached,
+    )
+    assertEquals(controls.size, reached.size)
   }
 
   @Test

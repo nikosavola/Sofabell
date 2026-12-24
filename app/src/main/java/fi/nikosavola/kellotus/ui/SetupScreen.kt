@@ -37,20 +37,26 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.focused
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.requestFocus
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
@@ -280,21 +286,29 @@ private fun CueButton(
     } else {
       stringResource(phase.setupLabels.sound, stringResource(cue.label))
     }
+  val focusRequester = remember { FocusRequester() }
+  var isFocused by remember { mutableStateOf(false) }
   FilledIconToggleButton(
     checked = choosing,
     onCheckedChange = onChoosingChange,
     shapes = IconButtonDefaults.toggleableShapes(),
     colors = toggleColors(phase.colors),
-    // It looks like a toggle, but "Done, checked" would make no sense to a screen reader.
+    // It looks like a toggle, but "Done, checked" would make no sense to a screen reader. Clearing
+    // that takes the focus with it, so the focus is set here too.
     modifier =
-      modifier.clearAndSetSemantics {
-        contentDescription = label
-        role = Role.Button
-        onClick {
-          onChoosingChange(!choosing)
-          true
-        }
-      },
+      modifier
+        .focusRequester(focusRequester)
+        .onFocusChanged { isFocused = it.isFocused }
+        .clearAndSetSemantics {
+          contentDescription = label
+          role = Role.Button
+          focused = isFocused
+          requestFocus { focusRequester.requestFocus() }
+          onClick {
+            onChoosingChange(!choosing)
+            true
+          }
+        },
   ) {
     val icon = if (choosing) R.drawable.ic_check else cue.icon
     Icon(painterResource(icon), contentDescription = null, Modifier.size(32.dp))
