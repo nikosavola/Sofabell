@@ -1,0 +1,144 @@
+# Play Store submission
+
+The order Play Console asks for things, with the answers for this app. The rules were checked on 24 December 2026.
+
+## Open steps
+
+- The privacy policy has to be online at <https://nikosavola.github.io/Kellotus/privacy.html> before the first review.
+  The app and the listing both link to it. GitHub Pages serves it from `docs/` once the repository is public.
+- The foreground service form wants a link to a video, see [Foreground service](#foreground-service).
+- A personal account made after 13 November 2023 needs a closed test with 12 testers for 14 days before production.
+
+## App and first release
+
+1. Create the app: name from `title.txt`, English (United States), app, free.
+2. Upload the bundle to the internal testing track. Play App Signing is explained in [RELEASING.md](RELEASING.md).
+3. Fill in the store listing and the app content from the sections below.
+4. Promote the release to closed testing or production.
+
+## Store listing
+
+Everything is in `fastlane/metadata/android/en-US/`, which F-Droid reads too.
+
+| Field | File | Limit |
+| --- | --- | --- |
+| App name | `title.txt` | 30 characters |
+| Short description | `short_description.txt` | 80 characters |
+| Full description | `full_description.txt` | 4000 characters |
+| Release notes | `changelogs/<versionCode>.txt` | 500 characters |
+| App icon | `images/icon.png` | 512 x 512 |
+| Feature graphic | `images/featureGraphic.png` | 1024 x 500, no alpha |
+| Phone screenshots | `images/phoneScreenshots/` | 8, at least 4 of 1080 x 1920 |
+| 7-inch tablet screenshots | `images/sevenInchScreenshots/` | 4 to 8 |
+| 10-inch tablet screenshots | `images/tenInchScreenshots/` | 4 to 8 |
+
+- Category: Health & Fitness. Contact email: the one of the developer account.
+- The sources of the icon and the graphic are in `design/`. `just store-art` draws them again.
+- The screenshots are from the release build on an Android 17 emulator, with the status bar in demo mode.
+
+## App content
+
+| Form | Answer |
+| --- | --- |
+| Privacy policy | <https://nikosavola.github.io/Kellotus/privacy.html> |
+| Ads | No |
+| Advertising ID | No |
+| App access | All of it is available without special access |
+| Content rating | The category for all other app types. No to every question |
+| Target audience | 13 and older. Including children would bring the Families policy for no benefit |
+| Data safety | No data collected, no data shared |
+| Health apps | Activity and Fitness |
+| Government, news, financial features | No |
+| EU trader status | The same as for the other apps of the account |
+| Foreground service | Special use, see below |
+
+Data safety only counts what leaves the phone. The app has no internet permission, and the times and sounds stay in its
+own storage. Android's backup of them goes to the user's own account, not to the developer.
+
+The health form is required for every app, with or without health features. The app does not record workouts, but it is
+made for them and listed under Health & Fitness, so Activity and Fitness is the consistent answer. The description ends
+with the "not a medical device" sentence that the health policy asks for.
+
+## Permissions
+
+None of these needs the permissions declaration form. Only the foreground service has a form of its own.
+
+| Permission | Reason | Asked at runtime |
+| --- | --- | --- |
+| `FOREGROUND_SERVICE` | Keeps the timer going after leaving the app | No |
+| `FOREGROUND_SERVICE_SPECIAL_USE` | The type of that service | No |
+| `POST_NOTIFICATIONS` | The timer in the notifications and over other apps | Yes, at the first start |
+| `POST_PROMOTED_NOTIFICATIONS` | The time left in the status bar | No |
+| `WAKE_LOCK` | A sound on time with the screen off | No |
+| `VIBRATE` | Vibration at the end of a set and a rest | No |
+
+`DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` in the merged manifest is private to the app and comes from AndroidX. The
+app has no accessibility service, so that declaration doesn't apply. It also has no exact alarms, full-screen intents
+or package queries, which have forms of their own.
+
+Play lowers the visibility of apps that hold a wake lock in the background for two hours or more in a day, once it
+happens in over 5% of sessions. The app holds one only while a timer runs, and releases it on pause.
+
+## Foreground service
+
+Type: special use. Use case, if none in the list fits: "Workout interval timer".
+
+Description:
+
+```text
+Kellotus is a gym interval timer. The user presses play to start a set timer and a rest timer that take turns. The foreground service keeps the two timers running and plays the sound the user chose at the end of each one, also while the screen is off or another app is open. It starts only when the user presses play, shows a notification with the time left and pause and skip buttons, and ends as soon as the user stops the timer.
+```
+
+Impact if the task is deferred or interrupted:
+
+```text
+The sound at the end of a set or a rest would come late or not at all. The user is exercising with the phone out of sight and relies on that sound to know when to stop and when to start again, so a delay of even a few seconds makes the timer useless.
+```
+
+Reason for not using another type:
+
+```text
+No other type fits. The app does not play media continuously, so mediaPlayback would be inaccurate. It uses no sensors or health data, so health does not apply. shortService ends after about three minutes, which is shorter than a workout.
+```
+
+The video has to show the steps that start the service. Record it on a phone, with the sound: press play, open another
+app, wait for the sound and the card at the end of the set, open the notifications, turn the screen off and on, go back
+to the app, pause and stop. Upload it to YouTube as unlisted. Timers of 15 seconds keep it short.
+
+## Accessibility
+
+Play has no accessibility requirement for publishing. Its pre-launch report tests for it, and Google's core app quality
+guidelines have these minimums:
+
+| Guideline | State |
+| --- | --- |
+| Touch targets of 48 dp | Checked at 7 window sizes by `ScreenSweepTest` |
+| Contrast of 4.5 for small text and 3 for large text and icons | Checked in both themes by `AccessibilityTest` |
+| A description for every control, different for each | Checked by `ScreenSweepTest` |
+| Text at twice the size without cut-offs | Checked by `ScreenSweepTest` |
+| Use without colour | The set and the rest also differ by icon, ring shape and vibration |
+| Keyboard | Tab reaches every control, and the arrow keys turn the wheels |
+| Animations turned off | The ring stops waving and the countdown goes on |
+
+`just a11y SERIAL` runs the checks of Google's Accessibility Scanner on every screen of a device or emulator.
+
+## Technical requirements
+
+| Requirement | State |
+| --- | --- |
+| Target API level 36 or higher | 37 |
+| 16 KB memory pages | The native AndroidX libraries are aligned |
+| 64-bit | Included |
+| Large screens in any orientation | Checked for a tablet, landscape and split screen |
+
+## Sources
+
+- [Foreground services](https://support.google.com/googleplay/android-developer/answer/13392821)
+- [Privacy policy and app content](https://support.google.com/googleplay/android-developer/answer/9859455)
+- [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469)
+- [Health apps declaration](https://support.google.com/googleplay/android-developer/answer/14738291)
+- [Health content policy](https://support.google.com/googleplay/android-developer/answer/12261419)
+- [Listing images](https://support.google.com/googleplay/android-developer/answer/9866151)
+- [Testing for new personal accounts](https://support.google.com/googleplay/android-developer/answer/14151465)
+- [Core app quality](https://developer.android.com/docs/quality-guidelines/core-app-quality)
+- [Wake locks](https://developer.android.com/google/play/vitals/excessive-wakelock)
