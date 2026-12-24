@@ -29,6 +29,11 @@ A single-module Compose app. `README.md` says what it does, and `just` lists the
 - A change to a screen needs a look at the frames from `just sweep`. The tap budgets in `JourneyTest` only go up on
   purpose.
 
+- Keep `versionCode` and `versionName` literal in `app/build.gradle.kts`, because F-Droid reads them as text. A version
+  also changes the recipe in `metadata/` and needs a changelog in `fastlane/`. `tools/check_versions.py` compares them.
+- A new permission or data leaving the phone changes `docs/privacy.md`, `docs/PLAY_STORE.md` and the store description.
+- Dependencies come from Google's Maven repository and Maven Central, and are free software. F-Droid takes nothing else.
+
 ## Checks on a device
 
 The JVM tests don't cover sounds, notifications or the screen being off. For background sound, run
