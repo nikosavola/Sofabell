@@ -1,0 +1,162 @@
+package fi.nikosavola.kellotus.ui
+
+import android.graphics.Bitmap
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.text.TextLayoutResult
+import fi.nikosavola.kellotus.timer.Plan
+import fi.nikosavola.kellotus.timer.Session
+import java.io.File
+import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.junit.runner.RunWith
+import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.GraphicsMode
+
+private const val MIN_TARGET_DP = 48f
+private const val MIN_SIDE_MARGIN_DP = 8f
+
+/**
+ * Opens every screen at several window and text sizes and checks for cut text, small tap targets,
+ * controls without a spoken label and controls that overlap. Every screen is saved to
+ * build/screen-sweep, to look at.
+ */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class ScreenSweepTest(
+  private val window: String,
+  private val qualifiers: String,
+  private val fontScale: Float,
+) {
+  companion object {
+    @JvmStatic
+    @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+    fun windows(): List<Array<Any>> =
+      listOf(
+        arrayOf("small", "w320dp-h533dp-port-notnight-xhdpi", 1f),
+        arrayOf("small-font2", "w320dp-h533dp-port-notnight-xhdpi", 2f),
+        arrayOf("phone", "w411dp-h914dp-port-notnight-420dpi", 1f),
+        arrayOf("phone-dark", "w411dp-h914dp-port-night-xhdpi", 1.3f),
+        arrayOf("split", "w411dp-h420dp-port-notnight-xhdpi", 1f),
+        arrayOf("landscape", "w800dp-h360dp-land-notnight-xhdpi", 1f),
+        arrayOf("tablet", "w1280dp-h800dp-land-notnight-xhdpi", 1f),
+      )
+  }
+
+  @get:Rule(order = 0)
+  val environment: ExternalResource =
+    object : ExternalResource() {
+      override fun before() {
+        RuntimeEnvironment.setQualifiers(qualifiers)
+        RuntimeEnvironment.setFontScale(fontScale)
+      }
+    }
+
+  @get:Rule(order = 1) val rule = createComposeRule()
+
+  private val problems = sortedSetOf<String>()
+  private val plan = Plan.DEFAULT.run { copy(rest = rest.copy(length = 12.minutes + 30.seconds)) }
+  private var session by mutableStateOf<Session?>(null)
+  private var now by mutableStateOf(0.seconds)
+
+  private fun show() {
+    rule.setContent { KellotusTheme { KellotusScreen(plan, session, { now }, KellotusActions()) } }
+  }
+
+  @Test
+  fun `setting up`() {
+    show()
+    check("setup")
+    rule.onNodeWithContentDescription("Sound: Bell").performClick()
+    check("setup-sounds")
+  }
+
+  @Test
+  fun `running and paused`() {
+    val running = Session(plan, startedAt = 0.seconds)
+    session = running
+    now = 11.seconds
+    show()
+    check("work")
+    session = running.pause(30.seconds)
+    check("work-paused")
+    session = running.copy(startedAt = -(plan.work.length + plan.rest.length) * 11)
+    now = 100.seconds
+    check("rest")
+  }
+
+  private fun check(screen: String) {
+    rule.waitForIdle()
+    save(screen)
+    val texts = nodes(unmerged = true).filter { SemanticsActions.GetTextLayoutResult in it.config }
+    texts.forEach { checkText(screen, it) }
+    val controls = nodes().filter { it.isControl() }
+    controls.forEach { checkControl(screen, it) }
+    for ((index, one) in controls.withIndex()) {
+      controls
+        .drop(index + 1)
+        .filter { it.boundsInRoot.overlaps(one.boundsInRoot) }
+        .forEach {
+          problems += "$screen: \"${one.spokenLabel()}\" overlaps \"${it.spokenLabel()}\""
+        }
+    }
+    assertEquals("", problems.joinToString("\n"))
+  }
+
+  private fun nodes(unmerged: Boolean = false) =
+    rule.onNode(isRoot(), unmerged).fetchSemanticsNode().tree()
+
+  private fun SemanticsNode.isControl() =
+    SemanticsActions.OnClick in config || SemanticsActions.SetProgress in config
+
+  private fun checkText(screen: String, node: SemanticsNode) {
+    val layouts = mutableListOf<TextLayoutResult>()
+    node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+    val layout = layouts.singleOrNull() ?: return
+    val text = layout.layoutInput.text.text
+    val tooWide =
+      (0 until layout.lineCount).any {
+        layout.isLineEllipsized(it) ||
+          layout.getLineRight(it) - layout.getLineLeft(it) > layout.size.width + 1
+      }
+    if (tooWide || layout.didOverflowHeight) problems += "$screen: \"$text\" is cut off"
+    val density = node.layoutInfo.density.density
+    val rootWidth = rule.onNode(isRoot()).fetchSemanticsNode().size.width
+    val margin = minOf(node.boundsInRoot.left, rootWidth - node.boundsInRoot.right) / density
+    if (margin < MIN_SIDE_MARGIN_DP) {
+      problems += "$screen: \"$text\" is ${margin.roundToInt()}dp from the side"
+    }
+  }
+
+  private fun checkControl(screen: String, node: SemanticsNode) {
+    val label = node.spokenLabel()
+    if (label == null) problems += "$screen: a control has no spoken label (${node.config})"
+    val density = node.layoutInfo.density.density
+    val size = node.boundsInRoot
+    if (minOf(size.width, size.height) / density < MIN_TARGET_DP) {
+      problems +=
+        "$screen: \"$label\" is ${(size.width / density).roundToInt()}x" +
+          "${(size.height / density).roundToInt()}dp"
+    }
+  }
+
+  private fun save(name: String) {
+    val dir = File("build/screen-sweep/$window").apply { mkdirs() }
+    File(dir, "$name.png").outputStream().use {
+      rule.drawScreen().compress(Bitmap.CompressFormat.PNG, 100, it)
+    }
+  }
+}
