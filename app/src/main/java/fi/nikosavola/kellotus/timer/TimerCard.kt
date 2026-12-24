@@ -24,6 +24,8 @@ internal fun timerCard(context: Context, session: Session, moment: Moment): Remo
     setTextColor(R.id.card_set, content)
     val endsAt = (moment.endsAt + ROUND_UP).inWholeMilliseconds
     setChronometer(R.id.card_time, endsAt, null, !session.isPaused)
+    // A stopped chronometer still works out its text from the current time.
+    if (session.isPaused) setTextViewText(R.id.card_time, countdownText(moment.remaining))
     setTextColor(R.id.card_time, content)
     button(context, R.id.card_main, main, ScreenColors(colors.content, colors.background))
     button(

@@ -8,6 +8,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.graphics.drawable.Icon
 import android.os.Build
+import android.text.format.DateUtils
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationCompat.Action
@@ -18,7 +19,6 @@ import androidx.core.app.PendingIntentCompat
 import androidx.core.graphics.drawable.IconCompat
 import fi.nikosavola.kellotus.MainActivity
 import fi.nikosavola.kellotus.R
-import fi.nikosavola.kellotus.ui.clockText
 import fi.nikosavola.kellotus.ui.icon
 import fi.nikosavola.kellotus.ui.label
 import fi.nikosavola.kellotus.ui.screenColors
@@ -29,6 +29,10 @@ private const val CHANNEL_ID = "timer"
 
 /** The system rounds its countdowns down. With this they show the same second as the app. */
 internal val ROUND_UP = 999.milliseconds
+
+/** A stopped countdown, written the way the system writes a running one. */
+internal fun countdownText(remaining: Duration): String =
+  DateUtils.formatElapsedTime((remaining + ROUND_UP).inWholeSeconds)
 
 /**
  * The ongoing notification, in two looks. The card has the colours of the app and pops up over
@@ -100,8 +104,8 @@ class TimerNotifications(private val context: Context) {
         .setStyle(progress(session.plan, moment, badge))
     if (session.isPaused) {
       builder
-        .setContentText(clockText(moment.remaining))
-        .setShortCriticalText(clockText(moment.remaining))
+        .setContentText(countdownText(moment.remaining))
+        .setShortCriticalText(countdownText(moment.remaining))
         .setShowWhen(false)
     } else {
       val left = moment.endsAt - now + ROUND_UP

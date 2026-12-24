@@ -110,6 +110,8 @@ class TimerService : LifecycleService() {
       if (cardUntil > start) {
         notifications.show(notifications.card(session, start, silent = false))
         delay(cardUntil - start)
+        // Swiped away in the meantime.
+        if (!notifications.isShown) return@launch
       }
       notifications.show(notifications.ongoing(session, app.timer.now()))
       if (notifications.hasLiveUpdates && !session.isPaused) moveBar(session)

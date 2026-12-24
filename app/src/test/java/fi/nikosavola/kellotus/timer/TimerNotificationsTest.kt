@@ -5,9 +5,11 @@ import android.content.Context
 import android.os.Looper
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import fi.nikosavola.kellotus.KellotusApp
 import fi.nikosavola.kellotus.R
+import java.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -17,6 +19,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowSystemClock
 
 @RunWith(RobolectricTestRunner::class)
 class TimerNotificationsTest {
@@ -43,7 +46,17 @@ class TimerNotificationsTest {
     val paused = session.pause(110.seconds)
     val notification = notifications.liveUpdate(paused, now = 500.seconds)
     assertFalse(notification.hasCountdown())
-    assertEquals("0:35", notification.extras.getCharSequence(Notification.EXTRA_TEXT))
+    assertEquals("00:35", notification.extras.getCharSequence(Notification.EXTRA_TEXT))
+  }
+
+  @Test
+  fun `a paused card keeps its time however long the pause`() {
+    val start = timer.now()
+    val paused = Session(Plan.DEFAULT, start).pause(start + 10.seconds)
+    ShadowSystemClock.advanceBy(Duration.ofMinutes(5))
+    val card = notifications.card(paused, timer.now(), silent = false).headsUpContentView
+    val time = card.apply(context, FrameLayout(context)).findViewById<TextView>(R.id.card_time)
+    assertEquals("00:35", time.text)
   }
 
   @Test
