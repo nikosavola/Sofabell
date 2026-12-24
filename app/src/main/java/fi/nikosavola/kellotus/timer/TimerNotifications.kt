@@ -27,8 +27,7 @@ private const val CHANNEL_ID = "timer"
 // Notification buttons and metrics need text. Emoji read the same everywhere, and TalkBack names
 // them in the phone's own language.
 private const val WORK_EMOJI = "\uD83C\uDFCB\uFE0F"
-private const val REST_EMOJI = "\uD83E\uDE91"
-private const val TIMER_EMOJI = "\u23F1\uFE0F"
+private const val REST_EMOJI = "\uD83D\uDECB\uFE0F"
 private const val PAUSE_EMOJI = "\u23F8\uFE0F"
 private const val PLAY_EMOJI = "\u25B6\uFE0F"
 private const val SKIP_EMOJI = "\u23ED\uFE0F"
@@ -92,9 +91,15 @@ class TimerNotifications(private val context: Context) {
         else -> R.drawable.ic_chair
       },
     )
-    setContentTitle("${if (isWork) WORK_EMOJI else REST_EMOJI} #${moment.set}")
+    val phase = if (isWork) WORK_EMOJI else REST_EMOJI
+    val set = "#${moment.set}"
+    setContentTitle("$phase $set")
     setColor(context.getColor(if (isWork) R.color.brand else R.color.rest))
-    if (session.isPaused) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
+      setContentTitle(phase)
+      setShowWhen(false)
+      setStyle(metrics(session, moment, set))
+    } else if (session.isPaused) {
       setContentText(clockText(moment.remaining))
       setShortCriticalText(clockText(moment.remaining))
       setShowWhen(false)
@@ -102,9 +107,6 @@ class TimerNotifications(private val context: Context) {
       setWhen(System.currentTimeMillis() + (moment.endsAt - now + ROUND_UP).inWholeMilliseconds)
       setUsesChronometer(true)
       setChronometerCountDown(true)
-    }
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
-      setStyle(metrics(session, moment))
     }
     // The same buttons in the same places as in the app.
     if (session.isPaused) {
@@ -117,7 +119,7 @@ class TimerNotifications(private val context: Context) {
   }
 
   @RequiresApi(Build.VERSION_CODES.CINNAMON_BUN)
-  private fun metrics(session: Session, moment: Moment): MetricStyle {
+  private fun metrics(session: Session, moment: Moment, label: String): MetricStyle {
     val format = TimeDifference.FORMAT_CHRONOMETER
     val countdown =
       if (session.isPaused) {
@@ -125,7 +127,7 @@ class TimerNotifications(private val context: Context) {
       } else {
         TimeDifference.forTimer((moment.endsAt + ROUND_UP).inWholeMilliseconds, format)
       }
-    return MetricStyle().addMetric(Metric(countdown, TIMER_EMOJI))
+    return MetricStyle().addMetric(Metric(countdown, label))
   }
 
   private fun NotificationCompat.Builder.addAction(
