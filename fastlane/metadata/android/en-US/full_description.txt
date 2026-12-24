@@ -1,0 +1,30 @@
+Kellotus is a timer for the gym. Choose how long a set lasts and how long you rest, press play, and the two take turns until you stop. A sound ends each one, so the phone can stay on the floor.
+
+THE TIMERS
+
+- Any length from 5 seconds to 59 minutes 55 seconds, in steps of 5 seconds.
+- Six sounds: bell, whistle, horn, beeps, chime and siren. The set and the rest can have different ones.
+- Your music gets quieter for a moment while a sound plays, and the phone vibrates too.
+- Orange is the set and blue is the rest, with digits you can read from the bench.
+- The app counts your sets. Skip ends a set early, and pause waits as long as you like.
+
+WITH THE SCREEN OFF OR IN ANOTHER APP
+
+- The timer keeps going and the sounds still play.
+- A card with pause and skip appears over other apps at every change.
+- On Android 16 and newer, the time left stays in the status bar.
+
+ACCESSIBILITY
+
+- Every control has a name for TalkBack, and the wheels also work with a keyboard.
+- The set and the rest differ by icon, shape and vibration, not only by colour.
+- The screens follow the text size and the dark theme of your phone.
+
+PRIVACY
+
+- No account, no ads and no tracking. The app has no internet permission.
+- It only stores your two times and the two sounds.
+
+Kellotus needs Android 13 or newer. It is open source under the Apache 2.0 licence.
+
+Kellotus is a timer. It is not a medical device and does not diagnose, treat, cure, or prevent any medical condition.
