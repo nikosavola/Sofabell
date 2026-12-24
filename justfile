@@ -5,6 +5,7 @@ sdk := env('ANDROID_HOME', env('ANDROID_SDK_ROOT', if os() == 'macos' { env('HOM
 gradle := 'ANDROID_HOME="' + sdk + '" ./gradlew --max-workers=' + max_workers
 adb := sdk + '/platform-tools/adb'
 package := 'fi.nikosavola.kellotus'
+store_images := 'fastlane/metadata/android/en-US/images'
 
 # List available recipes
 default:
@@ -45,6 +46,28 @@ assemble-release:
 cues:
     uv run tools/make_cues.py
 
+# Draw the store icon and the feature graphic from their sources in design/
+[group('store')]
+store-art:
+    rsvg-convert design/icon.svg | magick - -define png:color-type=6 {{ store_images }}/icon.png
+    rsvg-convert design/feature-graphic.svg | magick - -alpha off -define png:color-type=2 {{ store_images }}/featureGraphic.png
+
+# Lint the F-Droid recipe and scan the last commit like F-Droid does
+[group('store')]
+fdroid:
+    tools/fdroid_check.sh
+
+# Copy the release key to the secrets of the GitHub repository, for the release workflow
+[group('store')]
+release-secrets:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    value() { sed -n "s/^$1=//p" keystore.properties; }
+    base64 < "$(value storeFile)" | gh secret set ANDROID_KEYSTORE_BASE64
+    value storePassword | tr -d '\n' | gh secret set ANDROID_KEYSTORE_PASSWORD
+    value keyAlias | tr -d '\n' | gh secret set ANDROID_KEY_ALIAS
+    value keyPassword | tr -d '\n' | gh secret set ANDROID_KEY_PASSWORD
+
 # Run the unit and screen tests on the JVM
 [group('test')]
 test:
@@ -57,6 +80,11 @@ sweep:
     rm -rf app/build/screen-sweep app/build/journeys
     {{ gradle }} :app:testDebugUnitTest --tests "*ScreenSweepTest" --tests "*JourneyTest"
     @echo "Frames: app/build/screen-sweep/ and app/build/journeys/"
+
+# Run Google's accessibility checks on every screen, on a device or emulator with Android 14 or newer
+[group('test')]
+a11y serial:
+    ANDROID_SERIAL="{{ serial }}" {{ gradle }} :app:connectedDebugAndroidTest
 
 # Lint, test and build, matching CI
 [group('test')]
