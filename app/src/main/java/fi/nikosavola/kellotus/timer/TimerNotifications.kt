@@ -6,39 +6,43 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.graphics.drawable.Icon
 import android.os.Build
-import androidx.annotation.DrawableRes
-import androidx.annotation.RequiresApi
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationCompat.Metric
-import androidx.core.app.NotificationCompat.Metric.TimeDifference
-import androidx.core.app.NotificationCompat.MetricStyle
+import androidx.core.app.NotificationCompat.Action
+import androidx.core.app.NotificationCompat.ProgressStyle
+import androidx.core.app.NotificationCompat.ProgressStyle.Segment
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.PendingIntentCompat
+import androidx.core.graphics.drawable.IconCompat
 import fi.nikosavola.kellotus.MainActivity
 import fi.nikosavola.kellotus.R
 import fi.nikosavola.kellotus.ui.clockText
+import fi.nikosavola.kellotus.ui.icon
+import fi.nikosavola.kellotus.ui.label
+import fi.nikosavola.kellotus.ui.screenColors
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.toJavaDuration
 
 private const val CHANNEL_ID = "timer"
 
-// Notification buttons and metrics need text. Emoji read the same everywhere, and TalkBack names
-// them in the phone's own language.
-private const val WORK_EMOJI = "\uD83C\uDFCB\uFE0F"
-private const val REST_EMOJI = "\uD83D\uDECB\uFE0F"
-private const val PAUSE_EMOJI = "\u23F8\uFE0F"
-private const val PLAY_EMOJI = "\u25B6\uFE0F"
-private const val SKIP_EMOJI = "\u23ED\uFE0F"
-private const val STOP_EMOJI = "\u23F9\uFE0F"
+/** The system rounds its countdowns down. With this they show the same second as the app. */
+internal val ROUND_UP = 999.milliseconds
 
-// The system rounds its countdowns down. With this they show the same second as the app.
-private val ROUND_UP = 999.milliseconds
-
-/** The ongoing notification, shown as a countdown in the status bar where Android supports it. */
+/**
+ * The ongoing notification, in two looks. The card has the colours of the app and pops up over
+ * other apps. The Live Update has the countdown in the status bar, which Android only gives to its
+ * own plain layouts.
+ */
 class TimerNotifications(private val context: Context) {
   private val manager = NotificationManagerCompat.from(context)
+
+  val hasLiveUpdates: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA
+
+  /** False after the user has swiped it away. */
+  val isShown: Boolean
+    get() = manager.activeNotifications.any { it.id == ID }
 
   init {
     // High importance is what lets it pop up at the top of the screen. The cues are the sound.
@@ -56,87 +60,98 @@ class TimerNotifications(private val context: Context) {
 
   // Without the permission the call does nothing, and the timer works the same.
   @SuppressLint("MissingPermission")
-  fun show(session: Session, now: Duration, quiet: Boolean) {
-    manager.notify(ID, build(session, now, quiet))
+  fun show(notification: Notification) {
+    manager.notify(ID, notification)
   }
 
-  /** A [quiet] notification does not pop up over the screen. */
-  fun build(session: Session?, now: Duration, quiet: Boolean): Notification {
+  /** For the status bar and the shade. */
+  fun ongoing(session: Session?, now: Duration): Notification =
+    when {
+      session == null -> base(silent = true).build()
+      hasLiveUpdates -> liveUpdate(session, now)
+      else -> card(session, now, silent = true)
+    }
+
+  /** Pops up over other apps if it is not [silent]. */
+  fun card(session: Session, now: Duration, silent: Boolean): Notification {
+    val moment = session.momentAt(now)
+    val views = timerCard(context, session, moment)
+    return base(silent)
+      .describe(session, moment)
+      .setColor(moment.phase.screenColors(session.isPaused).background.toArgb())
+      .setColorized(true)
+      .setShowWhen(false)
+      .setCustomContentView(views)
+      .setCustomHeadsUpContentView(views)
+      .setCustomBigContentView(views)
+      .build()
+  }
+
+  internal fun liveUpdate(session: Session, now: Duration): Notification {
+    val moment = session.momentAt(now)
+    val isWork = moment.phase == Phase.WORK
+    val badge = if (isWork) R.drawable.badge_work else R.drawable.badge_rest
     val builder =
-      NotificationCompat.Builder(context, CHANNEL_ID)
-        .setSmallIcon(R.drawable.ic_exercise)
-        .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
-        .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-        .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-        .setContentTitle(WORK_EMOJI)
-        .setContentIntent(openApp())
-        .setOngoing(true)
+      base(silent = true)
+        .describe(session, moment)
         .setRequestPromotedOngoing(true)
-        .setSilent(quiet)
-    if (session != null) builder.describe(session, session.momentAt(now), now)
+        .setColor(moment.phase.screenColors(isPaused = false).background.toArgb())
+        .setLargeIcon(Icon.createWithResource(context, badge))
+        .setStyle(progress(session.plan, moment, badge))
+    if (session.isPaused) {
+      builder
+        .setContentText(clockText(moment.remaining))
+        .setShortCriticalText(clockText(moment.remaining))
+        .setShowWhen(false)
+    } else {
+      val left = moment.endsAt - now + ROUND_UP
+      builder
+        .setWhen(System.currentTimeMillis() + left.inWholeMilliseconds)
+        .setUsesChronometer(true)
+        .setChronometerCountDown(true)
+    }
+    val (main, side) = session.buttons
+    builder.addAction(main.toAction(Action.EMPHASIS_PRIMARY))
+    builder.addAction(side.toAction(Action.EMPHASIS_SECONDARY))
     return builder.build()
   }
 
-  private fun NotificationCompat.Builder.describe(
-    session: Session,
-    moment: Moment,
-    now: Duration,
-  ) {
-    val isWork = moment.phase == Phase.WORK
-    // All that the status bar shows next to the time.
-    setSmallIcon(
-      when {
-        session.isPaused -> R.drawable.ic_pause
-        isWork -> R.drawable.ic_exercise
-        else -> R.drawable.ic_chair
-      },
-    )
-    val phase = if (isWork) WORK_EMOJI else REST_EMOJI
-    val set = "#${moment.set}"
-    setContentTitle("$phase $set")
-    setColor(context.getColor(if (isWork) R.color.brand else R.color.rest))
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
-      setContentTitle(phase)
-      setShowWhen(false)
-      setStyle(metrics(session, moment, set))
-    } else if (session.isPaused) {
-      setContentText(clockText(moment.remaining))
-      setShortCriticalText(clockText(moment.remaining))
-      setShowWhen(false)
-    } else {
-      setWhen(System.currentTimeMillis() + (moment.endsAt - now + ROUND_UP).inWholeMilliseconds)
-      setUsesChronometer(true)
-      setChronometerCountDown(true)
-    }
-    // The same buttons in the same places as in the app.
-    if (session.isPaused) {
-      addAction(R.drawable.ic_play_arrow, PLAY_EMOJI, TimerAction.TOGGLE_PAUSE)
-      addAction(R.drawable.ic_stop, STOP_EMOJI, TimerAction.STOP)
-    } else {
-      addAction(R.drawable.ic_pause, PAUSE_EMOJI, TimerAction.TOGGLE_PAUSE)
-      addAction(R.drawable.ic_skip_next, SKIP_EMOJI, TimerAction.SKIP)
-    }
+  private fun base(silent: Boolean) =
+    NotificationCompat.Builder(context, CHANNEL_ID)
+      .setSmallIcon(R.drawable.ic_exercise)
+      .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
+      .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+      .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+      .setContentTitle(context.getString(R.string.work))
+      .setContentIntent(openApp())
+      .setOngoing(true)
+      .setSilent(silent)
+
+  private fun NotificationCompat.Builder.describe(session: Session, moment: Moment) =
+    setContentTitle("${context.getString(moment.phase.label)} ${moment.set}")
+      // All that the status bar shows next to the time.
+      .setSmallIcon(if (session.isPaused) R.drawable.ic_pause else moment.phase.icon)
+
+  /** The set and the rest after it as one bar, with the [badge] moving along. */
+  private fun progress(plan: Plan, moment: Moment, badge: Int): ProgressStyle {
+    val done = moment.length - moment.remaining
+    val before = if (moment.phase == Phase.WORK) Duration.ZERO else plan.work.length
+    return ProgressStyle()
+      .setProgressSegments(
+        Phase.entries.map {
+          Segment(plan[it].length.inWholeSeconds.toInt())
+            .setColor(it.screenColors(isPaused = false).background.toArgb())
+        },
+      )
+      .setProgress((before + done).inWholeSeconds.toInt())
+      .setProgressTrackerIcon(IconCompat.createWithResource(context, badge))
   }
 
-  @RequiresApi(Build.VERSION_CODES.CINNAMON_BUN)
-  private fun metrics(session: Session, moment: Moment, label: String): MetricStyle {
-    val format = TimeDifference.FORMAT_CHRONOMETER
-    val countdown =
-      if (session.isPaused) {
-        TimeDifference.forPausedTimer((moment.remaining + ROUND_UP).toJavaDuration(), format)
-      } else {
-        TimeDifference.forTimer((moment.endsAt + ROUND_UP).inWholeMilliseconds, format)
-      }
-    return MetricStyle().addMetric(Metric(countdown, label))
-  }
-
-  private fun NotificationCompat.Builder.addAction(
-    @DrawableRes icon: Int,
-    title: String,
-    action: TimerAction,
-  ) {
-    addAction(icon, title, action.pendingIntent(context))
-  }
+  private fun TimerButton.toAction(emphasis: Int) =
+    Action.Builder(icon, context.getString(label), action.pendingIntent(context))
+      .setStyleHint(Action.STYLE_ICON_ONLY)
+      .setEmphasisHint(emphasis)
+      .build()
 
   private fun openApp(): PendingIntent? =
     PendingIntentCompat.getActivity(context, 0, MainActivity.intent(context), 0, false)

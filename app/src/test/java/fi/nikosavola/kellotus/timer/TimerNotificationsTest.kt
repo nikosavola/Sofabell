@@ -3,8 +3,11 @@ package fi.nikosavola.kellotus.timer
 import android.app.Notification
 import android.content.Context
 import android.os.Looper
+import android.view.View
+import android.widget.FrameLayout
 import androidx.test.core.app.ApplicationProvider
 import fi.nikosavola.kellotus.KellotusApp
+import fi.nikosavola.kellotus.R
 import kotlin.time.Duration.Companion.seconds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -18,6 +21,7 @@ import org.robolectric.Shadows.shadowOf
 @RunWith(RobolectricTestRunner::class)
 class TimerNotificationsTest {
   private val context = ApplicationProvider.getApplicationContext<Context>()
+  private val timer = (context as KellotusApp).timer
   private val notifications = TimerNotifications(context)
   private val session = Session(Plan.DEFAULT, startedAt = 100.seconds)
 
@@ -27,7 +31,7 @@ class TimerNotificationsTest {
 
   @Test
   fun `a running timer counts down by itself to the end of the phase`() {
-    val notification = notifications.build(session, now = 110.seconds, quiet = true)
+    val notification = notifications.liveUpdate(session, now = 110.seconds)
     val millisLeft = notification.`when` - System.currentTimeMillis()
     assertTrue(notification.hasCountdown())
     // Rounded down by the system, this reads 0:35.
@@ -37,26 +41,32 @@ class TimerNotificationsTest {
   @Test
   fun `a paused timer shows the time that is left`() {
     val paused = session.pause(110.seconds)
-    val notification = notifications.build(paused, now = 500.seconds, quiet = true)
+    val notification = notifications.liveUpdate(paused, now = 500.seconds)
     assertFalse(notification.hasCountdown())
     assertEquals("0:35", notification.extras.getCharSequence(Notification.EXTRA_TEXT))
   }
 
   @Test
-  fun `the buttons control the timer`() {
-    val timer = (context as KellotusApp).timer
-    timer.start(Plan.DEFAULT)
-    press(timer, button = 1)
-    assertEquals(Phase.REST, timer.session.value?.momentAt(timer.now())?.phase)
-    press(timer, button = 0)
-    assertTrue(timer.session.value?.isPaused == true)
-    press(timer, button = 1)
-    assertNull(timer.session.value)
+  fun `the buttons control the timer`() = checkButtons { session, button ->
+    notifications.liveUpdate(session, timer.now()).actions[button].actionIntent.send()
   }
 
-  private fun press(timer: GymTimer, button: Int) {
-    val notification = notifications.build(timer.session.value, timer.now(), quiet = true)
-    notification.actions[button].actionIntent.send()
-    shadowOf(Looper.getMainLooper()).idle()
+  @Test
+  fun `the buttons of the card control the timer`() = checkButtons { session, button ->
+    val card = notifications.card(session, timer.now(), silent = false).headsUpContentView
+    val views = card.apply(context, FrameLayout(context))
+    views.findViewById<View>(listOf(R.id.card_main, R.id.card_side)[button]).performClick()
+  }
+
+  private fun checkButtons(press: (Session, Int) -> Unit) {
+    fun pressAndWait(button: Int): Session? {
+      press(checkNotNull(timer.session.value), button)
+      shadowOf(Looper.getMainLooper()).idle()
+      return timer.session.value
+    }
+    timer.start(Plan.DEFAULT)
+    assertEquals(Phase.REST, pressAndWait(1)?.momentAt(timer.now())?.phase)
+    assertTrue(pressAndWait(0)?.isPaused == true)
+    assertNull(pressAndWait(1))
   }
 }

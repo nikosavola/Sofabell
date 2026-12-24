@@ -41,6 +41,17 @@ data class PhaseColors(
 /** For a whole screen in the colour of its phase. */
 @Immutable data class ScreenColors(val background: Color, val content: Color)
 
+/** The colours of the light theme, for the notification. */
+fun Phase.screenColors(isPaused: Boolean): ScreenColors =
+  with(lightScheme) {
+    when (this@screenColors) {
+      Phase.WORK if isPaused -> ScreenColors(primaryContainer, onPrimaryContainer)
+      Phase.WORK -> ScreenColors(primary, onPrimary)
+      Phase.REST if isPaused -> ScreenColors(tertiaryContainer, onTertiaryContainer)
+      Phase.REST -> ScreenColors(tertiary, onTertiary)
+    }
+  }
+
 /** Vivid by day and deep in the dark while running, and faded in both while paused. */
 @Composable
 @ReadOnlyComposable

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colours and labels are set in TimerCard. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:baselineAligned="false"
+    android:gravity="center_vertical"
+    android:minHeight="64dp"
+    android:orientation="horizontal"
+    tools:ignore="ContentDescription,UseCompoundDrawables">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <ImageView
+            android:id="@+id/card_phase"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:importantForAccessibility="yes" />
+
+        <TextView
+            android:id="@+id/card_set"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-black"
+            android:includeFontPadding="false"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <Chronometer
+        android:id="@+id/card_time"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_marginHorizontal="8dp"
+        android:layout_weight="1"
+        android:autoSizeMaxTextSize="40sp"
+        android:autoSizeMinTextSize="16sp"
+        android:autoSizeTextType="uniform"
+        android:countDown="true"
+        android:fontFamily="sans-serif-black"
+        android:gravity="center_vertical"
+        android:includeFontPadding="false"
+        android:maxLines="1" />
+
+    <ImageButton
+        android:id="@+id/card_main"
+        android:layout_width="56dp"
+        android:layout_height="48dp"
+        android:background="@drawable/card_button" />
+
+    <ImageButton
+        android:id="@+id/card_side"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/card_button" />
+</LinearLayout>
