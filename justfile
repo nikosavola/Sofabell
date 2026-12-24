@@ -35,7 +35,7 @@ install-pre:
 assemble:
     {{ gradle }} :app:assembleDebug
 
-# Build the minified release APK and bundle, signed with the debug key when there is no keystore.properties
+# Build the minified release APK and bundle, unsigned when there is no keystore.properties
 [group('build')]
 assemble-release:
     {{ gradle }} :app:assembleRelease :app:bundleRelease
@@ -67,10 +67,19 @@ verify: lint android-lint test assemble-release
 devices:
     {{ adb }} devices -l
 
-# Build and install the release APK
+# Build and install the release APK, signed with the debug key when there is no keystore.properties
 [group('device')]
 install serial: assemble-release
-    {{ adb }} -s "{{ serial }}" install -r app/build/outputs/apk/release/app-release.apk
+    #!/usr/bin/env bash
+    set -euo pipefail
+    apk=app/build/outputs/apk/release/app-release.apk
+    if [ ! -f keystore.properties ]; then
+        apk=app/build/app-release-debugkey.apk
+        "$(ls -d "{{ sdk }}"/build-tools/* | sort -V | tail -1)/apksigner" sign \
+            --ks ~/.android/debug.keystore --ks-pass pass:android \
+            --out "$apk" app/build/outputs/apk/release/app-release-unsigned.apk
+    fi
+    {{ adb }} -s "{{ serial }}" install -r "$apk"
 
 # Launch the app
 [group('device')]

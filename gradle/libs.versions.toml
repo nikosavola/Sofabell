@@ -1,5 +1,5 @@
 [versions]
-agp = "9.6.0-alpha06"
+agp = "9.5.3"
 kotlin = "2.4.20"
 coroutines = "1.11.0"
 compose-bom = "2026.12.00"

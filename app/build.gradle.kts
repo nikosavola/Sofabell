@@ -41,8 +41,8 @@ android {
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-      // Without an upload key the release build is still installable by hand.
-      signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
+      // Unsigned without a key, which is what F-Droid builds and compares.
+      signingConfigs.findByName("upload")?.let { signingConfig = it }
     }
   }
 
@@ -50,6 +50,9 @@ android {
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
   }
+
+  // A block that only Google can read. F-Droid refuses APKs that have it.
+  dependenciesInfo { includeInApk = false }
 
   buildFeatures { compose = true }
 
