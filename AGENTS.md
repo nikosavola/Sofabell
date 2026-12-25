@@ -38,7 +38,7 @@ A single-module Compose app. `README.md` says what it does, and `just` lists the
 - Keep `versionCode` and `versionName` literal in `app/build.gradle.kts`, because F-Droid reads them as text. A version
   also changes the recipe in `metadata/` and needs a changelog in `fastlane/`. `tools/check_versions.py` compares them.
 - A new permission or data leaving the phone changes `docs/PLAY_STORE.md`, the store description and the privacy policy,
-  which is `Kellotus/privacy.html` in the nikosavola.github.io repository.
+  which is `Kellotus/privacy.html` in the nikosavola.github.io repository, next to `terms.html`.
 - Dependencies come from Google's Maven repository and Maven Central, and are free software. F-Droid takes nothing else.
 
 ## Checks on a device
@@ -47,7 +47,8 @@ The JVM tests don't cover sounds, notifications or the screen being off. For bac
 `adb shell cmd audio set-enable-hardening throw`, start the timer, leave the app, and look for the app's `CONTROL_AUDIO`
 entry in `adb shell cmd appops get fi.nikosavola.kellotus`. A `rejectTime` there means the sound was muted.
 
-The app functions need Android 16, and adb can only reach them on Android 17. List them with
+`TimerFunctionsCallTest` calls the app functions through Android, from version 16 on. adb can only reach them on
+Android 17. List them with
 `adb shell cmd app_function list-app-functions --package fi.nikosavola.kellotus`, and call one with:
 
 ```sh

@@ -137,7 +137,7 @@ Gemini only calls the functions of apps in its developer preview. Once the app e
 | Example prompt | `@Kellotus which set am I on?` |
 | Example prompt | `Pause my timer in Kellotus` |
 | Policy URL | <https://nikosavola.github.io/Kellotus/privacy.html> |
-| Terms of Service URL | Open, there are no terms of service yet |
+| Terms of Service URL | <https://nikosavola.github.io/Kellotus/terms.html>, once it is online |
 
 ## Accessibility
 
