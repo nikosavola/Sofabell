@@ -31,6 +31,8 @@ class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
+    // Both screens keep clear of the navigation buttons, so the colour can go on behind them.
+    window.isNavigationBarContrastEnforced = false
     volumeControlStream = AudioManager.STREAM_MUSIC
     val actions =
       KellotusActions(
