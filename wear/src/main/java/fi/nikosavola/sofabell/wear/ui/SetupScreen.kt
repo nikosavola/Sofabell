@@ -100,4 +100,4 @@ private fun LengthButton(
   }
 }
 
-private const val BUTTON_WIDTH = 0.78f
+private const val BUTTON_WIDTH = 0.74f

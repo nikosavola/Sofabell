@@ -115,7 +115,7 @@ private fun LengthPickers(
       modifier = Modifier.size(PICKER_WIDTH, PICKER_HEIGHT),
       contentDescription = { "$minutesLabel, ${minutes.selectedOptionIndex}" },
     ) { option, isSelected ->
-      Digits(option, style, if (isSelected) selectedColor else Color.White)
+      Digits("$option", style, if (isSelected) selectedColor else Color.White)
     }
     Text(":", Modifier.clearAndSetSemantics {}, style = style)
     PickerGroupItem(
@@ -125,7 +125,11 @@ private fun LengthPickers(
       modifier = Modifier.size(PICKER_WIDTH, PICKER_HEIGHT),
       contentDescription = { "$secondsLabel, ${seconds.selectedOptionIndex * SECONDS_STEP}" },
     ) { option, isSelected ->
-      Digits(option * SECONDS_STEP, style, if (isSelected) selectedColor else Color.White)
+      Digits(
+        twoDigits(option * SECONDS_STEP),
+        style,
+        if (isSelected) selectedColor else Color.White,
+      )
     }
   }
 }
@@ -134,9 +138,9 @@ private val PICKER_WIDTH = 64.dp
 private val PICKER_HEIGHT = 92.dp
 
 @Composable
-private fun Digits(number: Int, style: TextStyle, color: Color) {
+private fun Digits(text: String, style: TextStyle, color: Color) {
   Text(
-    twoDigits(number),
+    text,
     color = color,
     maxLines = 1,
     style = style,
