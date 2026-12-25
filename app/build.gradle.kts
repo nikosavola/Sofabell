@@ -94,6 +94,7 @@ dependencies {
   implementation(libs.compose.ui)
 
   testImplementation(platform(libs.compose.bom))
+  testImplementation(libs.androidx.appfunctions)
   testImplementation(libs.androidx.test.core)
   testImplementation(libs.compose.ui.test.junit4)
   testImplementation(libs.junit)

@@ -1,6 +1,7 @@
 package fi.nikosavola.sofabell
 
 import android.app.Application
+import android.app.PendingIntent
 import fi.nikosavola.sofabell.cue.CuePlayer
 import fi.nikosavola.sofabell.timer.GymTimer
 import kotlinx.coroutines.CoroutineScope
@@ -16,6 +17,12 @@ abstract class TimerApp(private val vibrateOnTicks: Boolean) : Application() {
     private set
 
   val planStore: PlanStore by lazy { PlanStore(this, scope + Dispatchers.IO) }
+
+  /** Keeps a new session going outside the screen. */
+  abstract fun startTimerService()
+
+  /** Opens the timer on the screen. */
+  abstract fun openTimer(): PendingIntent
 
   override fun onCreate() {
     super.onCreate()

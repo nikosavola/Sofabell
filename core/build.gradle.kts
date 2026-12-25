@@ -1,4 +1,7 @@
-plugins { alias(libs.plugins.android.library) }
+plugins {
+  alias(libs.plugins.android.library)
+  alias(libs.plugins.ksp)
+}
 
 // What the phone and the watch share: the timer, the saved plan, the sounds and the icons.
 android {
@@ -20,8 +23,10 @@ kotlin { jvmToolchain(21) }
 dependencies {
   api(libs.androidx.lifecycle.service)
   api(libs.kotlinx.coroutines.android)
+  implementation(libs.androidx.appfunctions)
   implementation(libs.androidx.core.ktx)
   implementation(libs.androidx.datastore.preferences)
+  ksp(libs.androidx.appfunctions.compiler)
 
   testImplementation(libs.androidx.test.core)
   testImplementation(libs.junit)
