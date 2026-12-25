@@ -22,7 +22,12 @@ import kotlinx.coroutines.launch
 private val DUCKING_TIME = 1_600.milliseconds
 private const val NO_REPEAT = -1
 
-class CuePlayer(context: Context, private val scope: CoroutineScope) {
+/** With [vibrateOnTicks] the ticks can also be felt, for a watch that may have no speaker. */
+class CuePlayer(
+  context: Context,
+  private val scope: CoroutineScope,
+  private val vibrateOnTicks: Boolean = false,
+) {
   // Media usage follows the headphones and the volume that the user's music has.
   private val attributes =
     AudioAttributes.Builder()
@@ -54,6 +59,7 @@ class CuePlayer(context: Context, private val scope: CoroutineScope) {
   fun tick() {
     duck()
     play(tick)
+    if (vibrateOnTicks) vibrate(longArrayOf(0, 60))
   }
 
   private fun play(sound: Int) = pool.play(sound, 1f, 1f, 1, 0, 1f)
@@ -70,11 +76,15 @@ class CuePlayer(context: Context, private val scope: CoroutineScope) {
 
   /** One long buzz to stop, three short ones to go. */
   private fun vibrate(ended: Phase) {
-    val timings =
+    vibrate(
       when (ended) {
         Phase.WORK -> longArrayOf(0, 800)
         Phase.REST -> longArrayOf(0, 150, 100, 150, 100, 150)
-      }
+      },
+    )
+  }
+
+  private fun vibrate(timings: LongArray) {
     val effect = VibrationEffect.createWaveform(timings, NO_REPEAT)
     // Alarm usage also vibrates when touch feedback is turned off.
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

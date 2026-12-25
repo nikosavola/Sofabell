@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only read by TalkBack, like the ones in core. -->
+<resources>
+    <string name="work_length">Set, %1$s</string>
+    <string name="rest_length">Rest, %1$s</string>
+</resources>
