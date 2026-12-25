@@ -4,8 +4,8 @@ The order Play Console asks for things, with the answers for this app. The rules
 
 ## Open steps
 
-- The privacy policy has to be online at <https://nikosavola.github.io/Kellotus/privacy.html> before the first review.
-  The app and the listing both link to it. It is `Kellotus/privacy.html` in the public
+- The privacy policy has to be online at <https://nikosavola.github.io/Sofabell/privacy.html> before the first review.
+  The app and the listing both link to it. It is `Sofabell/privacy.html` in the public
   [nikosavola.github.io](https://github.com/nikosavola/nikosavola.github.io) repository, so this one can stay private.
   Leave GitHub Pages off here, because a site of this repository would take over the address.
 - The foreground service form wants a link to a video, see [Foreground service](#foreground-service).
@@ -35,6 +35,10 @@ Everything is in `fastlane/metadata/android/en-US/`, which F-Droid reads too.
 | 7-inch tablet screenshots | `images/sevenInchScreenshots/` | 4 to 8 |
 | 10-inch tablet screenshots | `images/tenInchScreenshots/` | 4 to 8 |
 
+- Search terms: gym timer, interval timer, rest timer, workout timer, sets, HIIT and Tabata. Play searches the name and
+  both descriptions, so each term is there once or twice in a normal sentence. Repeating them more, or listing them,
+  breaks the [metadata policy](https://support.google.com/googleplay/android-developer/answer/9898842).
+- Tags: pick the ones for workouts, timers and interval training that Play Console offers, up to five.
 - Category: Health & Fitness. Contact email: the one of the developer account.
 - The sources of the icon and the graphic are in `design/`. `just store-art` draws them again.
 - The screenshots are from the release build on an Android 17 emulator, with the status bar in demo mode.
@@ -43,7 +47,7 @@ Everything is in `fastlane/metadata/android/en-US/`, which F-Droid reads too.
 
 | Form | Answer |
 | --- | --- |
-| Privacy policy | <https://nikosavola.github.io/Kellotus/privacy.html> |
+| Privacy policy | <https://nikosavola.github.io/Sofabell/privacy.html> |
 | Ads | No |
 | Advertising ID | No |
 | App access | All of it is available without special access |
@@ -93,7 +97,7 @@ Type: special use. Use case, if none in the list fits: "Workout interval timer".
 Description:
 
 ```text
-Kellotus is a gym interval timer. The user presses play to start a set timer and a rest timer that take turns. The foreground service keeps the two timers running and plays the sound the user chose at the end of each one, also while the screen is off or another app is open. It starts only when the user presses play or asks an assistant on the phone to start the timer, shows a notification with the time left and pause and skip buttons, and ends as soon as the user stops the timer.
+Sofabell is a gym interval timer. The user presses play to start a set timer and a rest timer that take turns. The foreground service keeps the two timers running and plays the sound the user chose at the end of each one, also while the screen is off or another app is open. It starts only when the user presses play or asks an assistant on the phone to start the timer, shows a notification with the time left and pause and skip buttons, and ends as soon as the user stops the timer.
 ```
 
 Impact if the task is deferred or interrupted:
@@ -133,11 +137,11 @@ Gemini only calls the functions of apps in its developer preview. Once the app e
 | Capability | Start a set and rest timer with the lengths you want |
 | Capability | Pause, resume, skip or stop the timer |
 | Capability | Tell which set you are on and how much time is left |
-| Example prompt | `@Kellotus start sets of 40 seconds with 20 seconds of rest` |
-| Example prompt | `@Kellotus which set am I on?` |
-| Example prompt | `Pause my timer in Kellotus` |
-| Policy URL | <https://nikosavola.github.io/Kellotus/privacy.html> |
-| Terms of Service URL | <https://nikosavola.github.io/Kellotus/terms.html>, once it is online |
+| Example prompt | `@Sofabell start sets of 40 seconds with 20 seconds of rest` |
+| Example prompt | `@Sofabell which set am I on?` |
+| Example prompt | `Pause my timer in Sofabell` |
+| Policy URL | <https://nikosavola.github.io/Sofabell/privacy.html> |
+| Terms of Service URL | <https://nikosavola.github.io/Sofabell/terms.html>, once it is online |
 
 ## Accessibility
 

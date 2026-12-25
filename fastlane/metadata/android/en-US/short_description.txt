@@ -1,1 +1,1 @@
-Set and rest timers that take turns, with a clear sound after each one
+Workout timer for sets and rest, with big digits and sounds you can hear
