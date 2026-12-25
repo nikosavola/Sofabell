@@ -18,7 +18,6 @@ import fi.nikosavola.kellotus.MainActivity
 import fi.nikosavola.kellotus.timer.GymTimer
 import fi.nikosavola.kellotus.timer.Interval
 import fi.nikosavola.kellotus.timer.Phase
-import fi.nikosavola.kellotus.timer.Plan
 import fi.nikosavola.kellotus.timer.TimerService
 import fi.nikosavola.kellotus.ui.secondsLeft
 import kotlin.time.Duration.Companion.seconds
@@ -27,12 +26,15 @@ import kotlinx.coroutines.flow.first
 /** The state of the timer. */
 @AppFunctionSerializable(isDescribedByKDoc = true)
 data class TimerStatus(
-  /** What the timer counts down: "set", "rest", or "none" when it is stopped. */
-  @property:AppFunctionStringValueConstraint(enumValues = ["set", "rest", "none"])
+  /**
+   * What the timer counts down: "set", "rest", "get ready" for the 5 seconds before the first set,
+   * or "none" when it is stopped.
+   */
+  @property:AppFunctionStringValueConstraint(enumValues = ["set", "rest", "get ready", "none"])
   val phase: String,
-  /** The number of the current set, counted from 1. 0 when the timer is stopped. */
+  /** The number of the current set, counted from 1. 0 before the first set and when stopped. */
   val setNumber: Int,
-  /** The seconds left of the current set or rest. 0 when the timer is stopped. */
+  /** The seconds left of the current phase. 0 when the timer is stopped. */
   val secondsLeft: Int,
   /** Whether the timer is paused. */
   val isPaused: Boolean,
@@ -57,7 +59,8 @@ abstract class TimerFunctions : AppFunctionService() {
   private val app by lazy { application as KellotusApp }
 
   /**
-   * Starts the gym timer, which alternates between a set and a rest until it is stopped. Fails if a
+   * Starts the gym timer, which alternates between a set and a rest until it is stopped. Before the
+   * first set there are 5 seconds to get ready, unless the user has turned that off. Fails if a
    * timer is already running or paused. The given lengths are for this timer only and are not
    * saved.
    *
@@ -68,7 +71,8 @@ abstract class TimerFunctions : AppFunctionService() {
   @AppFunctionDeclaration(isDescribedByKDoc = true)
   suspend fun startTimer(setSeconds: Int? = null, restSeconds: Int? = null): TimerStatus {
     val saved = app.planStore.plan.first()
-    val plan = Plan(saved.work.lasting(setSeconds), saved.rest.lasting(restSeconds))
+    val plan =
+      saved.copy(work = saved.work.lasting(setSeconds), rest = saved.rest.lasting(restSeconds))
     // Starting the service again from the background would mute a timer that has its sounds.
     if (app.timer.session.value != null) {
       throw AppFunctionElementAlreadyExistsException("A timer is already running or paused.")
@@ -100,7 +104,8 @@ abstract class TimerFunctions : AppFunctionService() {
   suspend fun resumeTimer(): TimerStatus = control(GymTimer::resume)
 
   /**
-   * Ends the current set or rest early and moves on to the next one.
+   * Ends the current set or rest early and moves on to the next one. While getting ready, it starts
+   * the first set at once.
    *
    * @return The state of the timer after moving on.
    */
@@ -120,7 +125,7 @@ abstract class TimerFunctions : AppFunctionService() {
   }
 
   /**
-   * Gets the state of the timer: set or rest, the number of the set and the seconds left.
+   * Gets the state of the timer: its phase, the number of the set and the seconds left.
    *
    * @return The state of the timer. When it is stopped, the lengths are the saved ones.
    */
@@ -142,6 +147,7 @@ abstract class TimerFunctions : AppFunctionService() {
       phase =
         when (moment?.phase) {
           Phase.WORK -> "set"
+          Phase.REST if moment.isLeadIn -> "get ready"
           Phase.REST -> "rest"
           null -> "none"
         },

@@ -13,7 +13,8 @@ class GymTimer(val now: () -> Duration = { SystemClock.elapsedRealtime().millise
     field = MutableStateFlow<Session?>(null)
 
   fun start(plan: Plan) {
-    session.value = Session(plan, startedAt = now())
+    val leadIn = if (plan.getReady) LEAD_IN else Duration.ZERO
+    session.value = Session(plan, startedAt = now() + leadIn)
   }
 
   fun pause() {

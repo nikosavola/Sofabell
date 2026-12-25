@@ -68,6 +68,43 @@ class SessionTest {
   }
 
   @Test
+  fun `getting ready counts down to the first set`() {
+    assertEquals(Triple(Phase.REST, 0, 5.seconds), session.summaryAt((-5).seconds))
+    assertEquals(Triple(Phase.REST, 0, 1.milliseconds), session.summaryAt((-1).milliseconds))
+    assertEquals(1f, session.momentAt(BOOT - 5.seconds).fractionLeft)
+  }
+
+  @Test
+  fun `getting ready can be paused and skipped`() {
+    val paused = session.pause(BOOT - 2.seconds)
+    assertEquals(Triple(Phase.REST, 0, 2.seconds), paused.summaryAt(500.seconds))
+    val resumed = paused.resume(BOOT + 500.seconds)
+    assertEquals(Triple(Phase.WORK, 1, 40.seconds), resumed.summaryAt(502.seconds))
+    val skipped = session.skip(BOOT - 4.seconds)
+    assertEquals(Triple(Phase.WORK, 1, 40.seconds), skipped.summaryAt((-4).seconds))
+  }
+
+  @Test
+  fun `the timer gets ready first unless that is turned off`() {
+    val timer = GymTimer(now = { BOOT })
+    timer.start(plan)
+    assertEquals(BOOT + 5.seconds, timer.session.value?.startedAt)
+    timer.start(plan.copy(getReady = false))
+    assertEquals(BOOT, timer.session.value?.startedAt)
+  }
+
+  @Test
+  fun `only the last three seconds before a set are a run-up`() {
+    fun runUpAt(time: Duration) = session.momentAt(BOOT + time).run { isRunUp to runUp }
+    assertEquals(true to 0f, runUpAt((-5).seconds))
+    assertEquals(true to 0.5f, runUpAt((-1_500).milliseconds))
+    assertEquals(false to 0f, runUpAt(39.seconds))
+    assertEquals(false to 0f, runUpAt(56_999.milliseconds))
+    assertEquals(true to 0f, runUpAt(57.seconds))
+    assertEquals(true to 0.5f, runUpAt(58_500.milliseconds))
+  }
+
+  @Test
   fun `a timer can't be empty or longer than the wheels show`() {
     assertThrows(IllegalArgumentException::class.java) { Interval(0.seconds, Cue.BELL) }
     assertThrows(IllegalArgumentException::class.java) { Interval(1.hours, Cue.BELL) }
@@ -75,7 +112,7 @@ class SessionTest {
 
   @Test
   fun `every phase ends once and on time`() = runTest {
-    val ended = follow(clock = { BOOT + currentTime.milliseconds }, until = 125.seconds)
+    val (ended, _) = follow(clock = { BOOT + currentTime.milliseconds }, until = 125.seconds)
     assertEquals(
       listOf(40 to Phase.WORK, 60 to Phase.REST, 100 to Phase.WORK, 120 to Phase.REST),
       ended.map { (time, phase) -> time.inWholeSeconds.toInt() to phase },
@@ -83,9 +120,38 @@ class SessionTest {
   }
 
   @Test
+  fun `the last three seconds before each set tick`() = runTest {
+    val (ended, ticks) =
+      follow(clock = { BOOT - 5.seconds + currentTime.milliseconds }, until = 70.seconds)
+    assertEquals(listOf(5, 45, 65), ended.map { (time, _) -> time.inWholeSeconds.toInt() })
+    assertEquals(
+      listOf(2 to 3, 3 to 2, 4 to 1, 62 to 3, 63 to 2, 64 to 1),
+      ticks.map { (time, left) -> time.inWholeSeconds.toInt() to left },
+    )
+  }
+
+  @Test
+  fun `seconds that have already passed do not tick`() = runTest {
+    val (_, resumed) =
+      follow(clock = { BOOT + 57_500.milliseconds + currentTime.milliseconds }, until = 2.seconds)
+    assertEquals(
+      listOf(500 to 2, 1_500 to 1),
+      resumed.map { (time, left) -> time.inWholeMilliseconds.toInt() to left },
+    )
+  }
+
+  @Test
+  fun `a rest as short as the ticks has none at its start`() = runTest {
+    val short = Session(plan.copy(rest = Interval(3.seconds, Cue.BELL)), startedAt = BOOT)
+    val (_, ticks) =
+      follow(clock = { BOOT + 40.seconds + currentTime.milliseconds }, until = 2.seconds, short)
+    assertEquals(listOf(2, 1), ticks.map { (_, left) -> left })
+  }
+
+  @Test
   fun `a clock that lags behind the delay does not end a phase twice`() = runTest {
     // Shows the time a few milliseconds late, like two clocks that tick at different moments.
-    val ended =
+    val (ended, _) =
       follow(clock = { BOOT + (currentTime - currentTime % 7).milliseconds }, until = 125.seconds)
     assertEquals(
       listOf(Phase.WORK, Phase.REST, Phase.WORK, Phase.REST),
@@ -93,16 +159,24 @@ class SessionTest {
     )
   }
 
+  /** The phases that ended and the ticks, with the times they came at. */
   private fun TestScope.follow(
     clock: () -> Duration,
     until: Duration,
-  ): List<Pair<Duration, Phase>> {
+    session: Session = this@SessionTest.session,
+  ): Pair<List<Pair<Duration, Phase>>, List<Pair<Duration, Int>>> {
     val ended = mutableListOf<Pair<Duration, Phase>>()
+    val ticks = mutableListOf<Pair<Duration, Int>>()
     backgroundScope.launch {
-      session.follow(clock, onStart = {}, onEnd = { ended += currentTime.milliseconds to it.phase })
+      session.follow(
+        clock,
+        onStart = {},
+        onTick = { ticks += currentTime.milliseconds to it },
+        onEnd = { ended += currentTime.milliseconds to it.phase },
+      )
     }
     testScheduler.advanceTimeBy(until)
     runCurrent()
-    return ended
+    return ended to ticks
   }
 }

@@ -39,6 +39,7 @@ class MainActivity : ComponentActivity() {
         onIntervalChange = { phase, change ->
           app.scope.launch { app.planStore.update(phase, change) }
         },
+        onGetReadyChange = { app.scope.launch { app.planStore.setGetReady(it) } },
         onPreview = { app.cues.play(it) },
         onOpenPrivacy = ::openPrivacyPolicy,
         onStart = { askToNotify.launch(Manifest.permission.POST_NOTIFICATIONS) },

@@ -36,7 +36,9 @@ data class PhaseColors(
   val onContainer: Color,
   val running: ScreenColors,
   val paused: ScreenColors,
-)
+) {
+  fun screen(isPaused: Boolean): ScreenColors = if (isPaused) paused else running
+}
 
 /** For a whole screen in the colour of its phase. */
 @Immutable data class ScreenColors(val background: Color, val content: Color)

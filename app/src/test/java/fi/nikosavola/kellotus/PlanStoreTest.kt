@@ -12,6 +12,8 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -34,6 +36,14 @@ class PlanStoreTest {
         rest = Interval(Plan.DEFAULT.rest.length, Cue.SIREN),
       )
     assertEquals(expected, store.plan.first())
+  }
+
+  @Test
+  fun `getting ready is on until it is turned off`() = runTest {
+    assertTrue(store.plan.first().getReady)
+    store.setGetReady(false)
+    store.update(Phase.WORK) { it.copy(cue = Cue.HORN) }
+    assertFalse(store.plan.first().getReady)
   }
 
   @Test

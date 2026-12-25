@@ -2,8 +2,8 @@ package fi.nikosavola.kellotus.ui
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
-import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ButtonGroup
@@ -43,6 +44,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.keepScreenOn
@@ -75,7 +79,11 @@ private const val MAIN_WEIGHT = 2f
 // Shares of the ring's diameter.
 private const val ICON_FRACTION = 0.16f
 private const val TEXT_FRACTION = 0.68f
+private const val TEXT_HEIGHT_FRACTION = 0.4f
+private const val MAX_TEXT_FRACTION = 0.5f
 private const val SET_FRACTION = 0.15f
+
+private val MIN_TEXT_SIZE = 8.sp
 
 /** The current timer in its own colour, big enough to read from the bench. */
 @Composable
@@ -87,14 +95,12 @@ fun RunScreen(
 ) {
   val time by rememberTime(session, now)
   val phase by remember(session) { derivedStateOf { session.momentAt(time).phase } }
-  val colors = phase.colors.run { if (session.isPaused) paused else running }
-  val background by
-    animateColorAsState(colors.background, MaterialTheme.motionScheme.slowEffectsSpec())
+  val colors = phase.colors.screen(session.isPaused)
   CompositionLocalProvider(LocalContentColor provides colors.content) {
     BoxWithConstraints(
       modifier
         .fillMaxSize()
-        .background(background)
+        .risingSet(session) { time }
         .then(if (session.isPaused) Modifier else Modifier.keepScreenOn())
         .windowInsetsPadding(WindowInsets.safeDrawing)
         .padding(16.dp),
@@ -122,6 +128,33 @@ fun RunScreen(
     }
   }
 }
+
+/**
+ * The colour of the set rises over that of the rest in the last seconds before a set, and sinks
+ * again after it.
+ */
+@Composable
+private fun Modifier.risingSet(session: Session, time: () -> Duration): Modifier {
+  val rest by animatedBackground(Phase.REST, session.isPaused)
+  val work by animatedBackground(Phase.WORK, session.isPaused)
+  val isWork by
+    remember(session) { derivedStateOf { session.momentAt(time()).phase == Phase.WORK } }
+  val sinking by
+    animateFloatAsState(if (isWork) 1f else 0f, MaterialTheme.motionScheme.slowSpatialSpec())
+  return drawBehind {
+    val moment = session.momentAt(time())
+    val level = if (moment.phase == Phase.WORK) 1f else maxOf(sinking, moment.runUp)
+    drawRect(rest)
+    drawRect(work, topLeft = Offset(0f, size.height * (1 - level)))
+  }
+}
+
+@Composable
+private fun animatedBackground(phase: Phase, isPaused: Boolean): State<Color> =
+  animateColorAsState(
+    phase.colors.screen(isPaused).background,
+    MaterialTheme.motionScheme.slowEffectsSpec(),
+  )
 
 /** The clock, updated every frame while the session runs. */
 @Composable
@@ -159,18 +192,31 @@ private fun TimerRing(session: Session, time: () -> Duration, modifier: Modifier
 
 @Composable
 private fun Countdown(session: Session, time: () -> Duration, ringSize: Dp) {
-  val phase by remember(session) { derivedStateOf { session.momentAt(time()).phase } }
-  val set by remember(session) { derivedStateOf { session.momentAt(time()).set } }
-  val text by remember(session) { derivedStateOf { clockText(session.momentAt(time()).remaining) } }
+  val icon by remember(session) { derivedStateOf { session.momentAt(time()).icon } }
+  val label by remember(session) { derivedStateOf { session.momentAt(time()).label } }
+  val set by remember(session) { derivedStateOf { session.momentAt(time()).shownSet } }
+  val text by
+    remember(session) {
+      derivedStateOf {
+        session.momentAt(time()).run {
+          if (isRunUp) secondsText(remaining) else clockText(remaining)
+        }
+      }
+    }
+  // A lone digit has the width to outgrow the ring.
+  val maxTextSize = with(LocalDensity.current) { (ringSize * MAX_TEXT_FRACTION).toSp() }
   Column(horizontalAlignment = Alignment.CenterHorizontally) {
     Icon(
-      painterResource(phase.icon),
-      stringResource(phase.label),
+      painterResource(icon),
+      stringResource(label),
       Modifier.size(ringSize * ICON_FRACTION).semantics { liveRegion = LiveRegionMode.Polite },
     )
     BasicText(
       text,
-      Modifier.width(ringSize * TEXT_FRACTION),
+      // The line is taller than its digits. With a fixed height, nothing around them moves either.
+      Modifier.width(ringSize * TEXT_FRACTION)
+        .height(ringSize * TEXT_HEIGHT_FRACTION)
+        .wrapContentHeight(unbounded = true),
       style =
         MaterialTheme.typography.displayLargeEmphasized.copy(
           color = LocalContentColor.current,
@@ -179,7 +225,7 @@ private fun Countdown(session: Session, time: () -> Duration, ringSize: Dp) {
           lineHeight = 1.em,
         ),
       maxLines = 1,
-      autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = 200.sp),
+      autoSize = TextAutoSize.StepBased(MIN_TEXT_SIZE, maxTextSize),
     )
     val setLabel = stringResource(R.string.set_number, set)
     Text(

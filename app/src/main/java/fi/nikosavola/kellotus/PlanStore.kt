@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -19,7 +20,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-/** Remembers the last used times and sounds. */
+/** Remembers the last used times and sounds, and whether to get ready first. */
 class PlanStore(private val preferences: DataStore<Preferences>) {
   constructor(
     context: Context,
@@ -43,8 +44,16 @@ class PlanStore(private val preferences: DataStore<Preferences>) {
     }
   }
 
+  suspend fun setGetReady(isOn: Boolean) {
+    preferences.edit { it[getReadyKey] = isOn }
+  }
+
   private fun read(stored: Preferences) =
-    Plan(work = readInterval(stored, Phase.WORK), rest = readInterval(stored, Phase.REST))
+    Plan(
+      work = readInterval(stored, Phase.WORK),
+      rest = readInterval(stored, Phase.REST),
+      getReady = stored[getReadyKey] ?: Plan.DEFAULT.getReady,
+    )
 
   private fun readInterval(stored: Preferences, phase: Phase): Interval {
     val default = Plan.DEFAULT[phase]
@@ -55,6 +64,8 @@ class PlanStore(private val preferences: DataStore<Preferences>) {
     )
   }
 }
+
+private val getReadyKey = booleanPreferencesKey("get_ready")
 
 private fun lengthKey(phase: Phase) = intPreferencesKey("${phase.name.lowercase()}_seconds")
 

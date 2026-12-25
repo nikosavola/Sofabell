@@ -10,6 +10,10 @@ private const val SECONDS_PER_MINUTE = 60
 val Duration.secondsLeft: Int
   get() = Math.ceilDiv(inWholeMilliseconds, MILLIS_PER_SECOND).toInt()
 
+/** Seconds alone, such as 5. */
+fun secondsText(duration: Duration): String =
+  String.format(Locale.getDefault(), "%d", duration.secondsLeft)
+
 /** Minutes and seconds, such as 1:05. */
 fun clockText(duration: Duration): String {
   val seconds = duration.secondsLeft

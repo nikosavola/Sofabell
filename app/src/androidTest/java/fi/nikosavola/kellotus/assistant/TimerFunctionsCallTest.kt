@@ -85,8 +85,9 @@ class TimerFunctionsCallTest {
   @Test
   fun the_timer_can_be_run() {
     val started = call("startTimer", "setSeconds" to 30L)
-    assertEquals("set", started.getPropertyString("phase"))
+    assertEquals("get ready", started.getPropertyString("phase"))
     assertEquals(30L, started.getPropertyLong("setSeconds"))
+    assertEquals("set", call("skipPhase").getPropertyString("phase"))
     assertTrue(call("pauseTimer").getPropertyBoolean("isPaused"))
     assertEquals("rest", call("skipPhase").getPropertyString("phase"))
     assertEquals(2L, call("skipPhase").getPropertyLong("setNumber"))

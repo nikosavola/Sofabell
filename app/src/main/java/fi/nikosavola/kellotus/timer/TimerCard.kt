@@ -10,6 +10,7 @@ import fi.nikosavola.kellotus.ui.ScreenColors
 import fi.nikosavola.kellotus.ui.icon
 import fi.nikosavola.kellotus.ui.label
 import fi.nikosavola.kellotus.ui.screenColors
+import fi.nikosavola.kellotus.ui.shownSet
 
 /** The running screen as a row, for a notification in the same colour. */
 internal fun timerCard(context: Context, session: Session, moment: Moment): RemoteViews {
@@ -17,10 +18,10 @@ internal fun timerCard(context: Context, session: Session, moment: Moment): Remo
   val content = colors.content.toArgb()
   val (main, side) = session.buttons
   return RemoteViews(context.packageName, R.layout.notification_card).apply {
-    setImageViewResource(R.id.card_phase, moment.phase.icon)
+    setImageViewResource(R.id.card_phase, moment.icon)
     setInt(R.id.card_phase, "setColorFilter", content)
-    setContentDescription(R.id.card_phase, context.getString(moment.phase.label))
-    setTextViewText(R.id.card_set, "#${moment.set}")
+    setContentDescription(R.id.card_phase, context.getString(moment.label))
+    setTextViewText(R.id.card_set, "#${moment.shownSet}")
     setTextColor(R.id.card_set, content)
     val endsAt = (moment.endsAt + ROUND_UP).inWholeMilliseconds
     setChronometer(R.id.card_time, endsAt, null, !session.isPaused)

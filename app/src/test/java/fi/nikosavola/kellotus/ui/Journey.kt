@@ -67,6 +67,15 @@ internal class Journey(private val rule: ComposeTestRule, private val dir: File)
     return find(label).first().boundsInRoot
   }
 
+  /** Waits until something matches that can't be tapped. */
+  fun awaitSign(label: Regex) {
+    rule.waitUntil("$label is on screen", AWAIT_MILLIS) {
+      rule.onNode(isRoot()).fetchSemanticsNode().tree().any {
+        it.spokenLabel()?.let(label::containsMatchIn) == true
+      }
+    }
+  }
+
   fun tap(label: Regex) {
     val at = await(label).center
     record("${++taps}. tap ${label.pattern.filter { it.isLetter() || it == ' ' }}", at)

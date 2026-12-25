@@ -10,9 +10,12 @@ import androidx.compose.ui.test.SemanticsMatcher.Companion.keyNotDefined
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasRequestFocusAction
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.isOff
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
@@ -32,7 +35,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 
 private const val READABLE_CONTRAST = 4.5f
-private const val TAB_PRESSES = 8
+private const val TAB_PRESSES = 9
 
 @RunWith(RobolectricTestRunner::class)
 class SetupScreenTest {
@@ -75,6 +78,7 @@ class SetupScreenTest {
         "Sound after rest: Whistle",
         "Minutes of rest",
         "Seconds of rest",
+        "5 seconds to get ready",
         "Start",
         "Privacy policy",
       ),
@@ -92,6 +96,16 @@ class SetupScreenTest {
     control("Horn").assert(expectValue(SemanticsProperties.Role, Role.RadioButton))
     control("Done").performClick()
     control("Sound after set: Bell").assertExists()
+  }
+
+  @OptIn(ExperimentalTestApi::class)
+  @Test
+  fun `getting ready is a switch that keeps its state`() {
+    val getReady = control("5 seconds to get ready")
+    getReady.assertIsOn().performClick()
+    rule.waitUntilExactlyOneExists(isOff())
+    rule.activityRule.scenario.recreate()
+    getReady.assertIsOff()
   }
 
   @Test

@@ -24,6 +24,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledIconToggleButton
+import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -47,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -132,6 +134,9 @@ fun SetupScreen(plan: Plan, actions: KellotusActions, modifier: Modifier = Modif
         modifier = cardModifier,
       )
     }
+    val getReady: @Composable (Modifier) -> Unit = {
+      GetReadyButton(plan.getReady, actions.onGetReadyChange, it)
+    }
     if (maxWidth > maxHeight) {
       Row(horizontalArrangement = Arrangement.spacedBy(GAP)) {
         card(Phase.WORK, Modifier.weight(1f).fillMaxHeight())
@@ -141,6 +146,7 @@ fun SetupScreen(plan: Plan, actions: KellotusActions, modifier: Modifier = Modif
           verticalArrangement = Arrangement.spacedBy(CUE_GAP),
           horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+          getReady(Modifier.height(72.dp).fillMaxWidth())
           StartButton(actions.onStart, Modifier.weight(1f).fillMaxWidth())
           PrivacyButton(actions.onOpenPrivacy)
         }
@@ -154,6 +160,7 @@ fun SetupScreen(plan: Plan, actions: KellotusActions, modifier: Modifier = Modif
           horizontalArrangement = Arrangement.spacedBy(CUE_GAP),
           verticalAlignment = Alignment.CenterVertically,
         ) {
+          getReady(Modifier.width(72.dp).fillMaxHeight())
           StartButton(actions.onStart, Modifier.weight(1f).fillMaxHeight())
           PrivacyButton(actions.onOpenPrivacy)
         }
@@ -182,6 +189,39 @@ private fun StartButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
       painterResource(R.drawable.ic_play_arrow),
       stringResource(R.string.start),
       Modifier.size(56.dp),
+    )
+  }
+}
+
+/** Turns the countdown before the first set on and off. */
+@Composable
+private fun GetReadyButton(
+  isOn: Boolean,
+  onChange: (Boolean) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  FilledTonalIconToggleButton(
+    checked = isOn,
+    onCheckedChange = onChange,
+    shapes =
+      IconButtonDefaults.toggleableShapes(
+        shape = MaterialTheme.shapes.extraLargeIncreased,
+        pressedShape = MaterialTheme.shapes.medium,
+        checkedShape = MaterialTheme.shapes.extraLargeIncreased,
+      ),
+    colors =
+      IconButtonDefaults.filledTonalIconToggleButtonColors(
+        containerColor = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+        checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+      ),
+    modifier = modifier,
+  ) {
+    Icon(
+      painterResource(if (isOn) R.drawable.ic_timer_5 else R.drawable.ic_timer_5_off),
+      stringResource(R.string.get_ready_first),
+      Modifier.size(40.dp),
     )
   }
 }

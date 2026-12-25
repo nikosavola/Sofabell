@@ -78,6 +78,12 @@ class AccessibilityTest {
   }
 
   @Test
+  fun gettingReady() {
+    session = Session(plan, startedAt = 12.seconds)
+    checkBothThemes()
+  }
+
+  @Test
   fun paused() {
     session = Session(plan, startedAt = 0.seconds).pause(11.seconds)
     checkBothThemes()

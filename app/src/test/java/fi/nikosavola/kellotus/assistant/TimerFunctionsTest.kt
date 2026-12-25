@@ -29,16 +29,28 @@ class TimerFunctionsTest {
   private val app = ApplicationProvider.getApplicationContext<KellotusApp>()
   private val functions = Robolectric.setupService(TimerFunctionService::class.java)
 
+  private fun turnOffGetReady() = runBlocking { app.planStore.setGetReady(false) }
+
   private fun pass(seconds: Long) = ShadowSystemClock.advanceBy(Duration.ofSeconds(seconds))
 
   @Test
-  fun `a start without lengths uses the saved ones`() {
+  fun `a start gets ready first`() {
+    val status = runBlocking { functions.startTimer(setSeconds = 30) }
+    assertEquals("get ready", status.phase)
+    assertEquals(0, status.setNumber)
+    assertEquals(5, status.secondsLeft)
+    assertEquals("set", runBlocking { functions.skipPhase() }.phase)
+  }
+
+  @Test
+  fun `a start without lengths uses the saved plan`() {
+    turnOffGetReady()
     val status = runBlocking { functions.startTimer() }
     assertEquals("set", status.phase)
     assertEquals(1, status.setNumber)
     assertEquals(45, status.secondsLeft)
     assertEquals(90, status.restSeconds)
-    assertEquals(Plan.DEFAULT, app.timer.session.value?.plan)
+    assertEquals(Plan.DEFAULT.copy(getReady = false), app.timer.session.value?.plan)
     val service = shadowOf(app).nextStartedService.component?.className
     assertEquals(TimerService::class.java.name, service)
   }
@@ -75,6 +87,7 @@ class TimerFunctionsTest {
 
   @Test
   fun `pausing or resuming twice changes nothing`() {
+    turnOffGetReady()
     runBlocking { functions.startTimer() }
     pass(5)
     runBlocking { functions.pauseTimer() }
@@ -91,6 +104,7 @@ class TimerFunctionsTest {
 
   @Test
   fun `skipping and stopping report the timer`() {
+    turnOffGetReady()
     runBlocking {
       functions.startTimer()
       assertEquals("rest", functions.skipPhase().phase)

@@ -9,6 +9,7 @@ import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.VibratorManager
 import androidx.core.content.getSystemService
+import fi.nikosavola.kellotus.R
 import fi.nikosavola.kellotus.timer.Phase
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
@@ -33,19 +34,33 @@ class CuePlayer(context: Context, private val scope: CoroutineScope) {
       .build()
   private val audioManager = checkNotNull(context.getSystemService<AudioManager>())
   private val vibrator = context.getSystemService<VibratorManager>()?.defaultVibrator
-  private val pool = SoundPool.Builder().setAudioAttributes(attributes).build()
+  // Two, so that the first tick of a very short rest can't cut off the sound before it.
+  private val pool = SoundPool.Builder().setMaxStreams(2).setAudioAttributes(attributes).build()
   private val sounds = Cue.entries.associateWith { pool.load(context, it.sound, 1) }
+  private val tick = pool.load(context, R.raw.tick, 1)
   private var playing = 0
   private var unduck: Job? = null
 
   /** Plays [cue] over any music, cutting off the previous one. */
   fun play(cue: Cue, vibrateFor: Phase? = null) {
-    unduck?.cancel()
     pool.stop(playing)
+    duck()
+    playing = play(sounds.getValue(cue))
+    vibrateFor?.let(::vibrate)
+  }
+
+  /** One of the seconds before a set. The music stays quiet from the first of them to the cue. */
+  fun tick() {
+    duck()
+    play(tick)
+  }
+
+  private fun play(sound: Int) = pool.play(sound, 1f, 1f, 1, 0, 1f)
+
+  private fun duck() {
+    unduck?.cancel()
     // Refused during a call for example, where hearing the cue still beats missing it.
     audioManager.requestAudioFocus(focus)
-    playing = pool.play(sounds.getValue(cue), 1f, 1f, 1, 0, 1f)
-    vibrateFor?.let(::vibrate)
     unduck = scope.launch {
       delay(DUCKING_TIME)
       audioManager.abandonAudioFocusRequest(focus)

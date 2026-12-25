@@ -87,6 +87,10 @@ class TimerService : LifecycleService() {
         if (!session.isPaused) stayAwake(it.remaining)
         showNotification(popUp)
       },
+      onTick = { secondsLeft ->
+        app.cues.tick()
+        if (secondsLeft == TICKS) showNotification(popUp = true)
+      },
       onEnd = {
         app.cues.play(session.plan[it.phase].cue, vibrateFor = it.phase)
         popUp = true

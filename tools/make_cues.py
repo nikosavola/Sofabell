@@ -89,10 +89,17 @@ def siren() -> np.ndarray:
     return gate(harmonics(2 * np.pi * np.cumsum(pitch) / RATE, 4, 1.0), 0.02, 0.06)
 
 
-for cue in (bell, whistle, horn, beep, chime, siren):
-    sound = cue()
+def tick() -> np.ndarray:
+    # An octave below the beeps, to tell the two apart.
+    return gate(harmonics(2 * np.pi * 1046.5 * time(0.12), 5, 1.0), release=0.05)
+
+
+CUES = {f"cue_{cue.__name__}": cue for cue in (bell, whistle, horn, beep, chime, siren)}
+
+for name, make in {**CUES, "tick": tick}.items():
+    sound = make()
     # Soft clipping raises the average level, so a cue cuts through music at the same peak.
     sound = np.tanh(2 * sound / np.abs(sound).max())
     sound *= 0.95 / np.abs(sound).max()
-    sf.write(OUT / f"cue_{cue.__name__}.ogg", sound, RATE, format="OGG", subtype="VORBIS")
-    print(f"{cue.__name__:8} {len(sound) / RATE:.2f} s, RMS {20 * np.log10(np.sqrt(np.mean(sound**2))):.1f} dBFS")
+    sf.write(OUT / f"{name}.ogg", sound, RATE, format="OGG", subtype="VORBIS")
+    print(f"{name:11} {len(sound) / RATE:.2f} s, RMS {20 * np.log10(np.sqrt(np.mean(sound**2))):.1f} dBFS")

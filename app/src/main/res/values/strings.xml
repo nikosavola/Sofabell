@@ -7,6 +7,8 @@
 
     <string name="work">Set</string>
     <string name="rest">Rest</string>
+    <string name="get_ready">Get ready</string>
+    <string name="get_ready_first">5 seconds to get ready</string>
     <string name="work_minutes">Minutes of set</string>
     <string name="work_seconds">Seconds of set</string>
     <string name="work_sound">Sound after set: %1$s</string>

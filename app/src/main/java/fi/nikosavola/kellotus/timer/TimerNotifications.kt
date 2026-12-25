@@ -20,6 +20,7 @@ import fi.nikosavola.kellotus.R
 import fi.nikosavola.kellotus.ui.icon
 import fi.nikosavola.kellotus.ui.label
 import fi.nikosavola.kellotus.ui.screenColors
+import fi.nikosavola.kellotus.ui.shownSet
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -91,8 +92,12 @@ class TimerNotifications(private val context: Context) {
 
   internal fun liveUpdate(session: Session, now: Duration): Notification {
     val moment = session.momentAt(now)
-    val isWork = moment.phase == Phase.WORK
-    val badge = if (isWork) R.drawable.badge_work else R.drawable.badge_rest
+    val badge =
+      when {
+        moment.isRunUp -> R.drawable.badge_ready
+        moment.phase == Phase.WORK -> R.drawable.badge_work
+        else -> R.drawable.badge_rest
+      }
     val builder =
       base(silent = true)
         .describe(session, moment)
@@ -130,14 +135,19 @@ class TimerNotifications(private val context: Context) {
       .setSilent(silent)
 
   private fun NotificationCompat.Builder.describe(session: Session, moment: Moment) =
-    setContentTitle("${context.getString(moment.phase.label)} ${moment.set}")
+    setContentTitle("${context.getString(moment.label)} ${moment.shownSet}")
       // All that the status bar shows next to the time.
-      .setSmallIcon(if (session.isPaused) R.drawable.ic_pause else moment.phase.icon)
+      .setSmallIcon(if (session.isPaused) R.drawable.ic_pause else moment.icon)
 
   /** The set and the rest after it as one bar, with the [badge] moving along. */
   private fun progress(plan: Plan, moment: Moment, badge: Int): ProgressStyle {
     val done = moment.length - moment.remaining
-    val before = if (moment.phase == Phase.WORK) Duration.ZERO else plan.work.length
+    val progress =
+      when {
+        moment.isLeadIn -> Duration.ZERO
+        moment.phase == Phase.WORK -> done
+        else -> plan.work.length + done
+      }
     return ProgressStyle()
       .setProgressSegments(
         Phase.entries.map {
@@ -145,7 +155,7 @@ class TimerNotifications(private val context: Context) {
             .setColor(it.screenColors(isPaused = false).background.toArgb())
         },
       )
-      .setProgress((before + done).inWholeSeconds.toInt())
+      .setProgress(progress.inWholeSeconds.toInt())
       .setProgressTrackerIcon(IconCompat.createWithResource(context, badge))
   }
 

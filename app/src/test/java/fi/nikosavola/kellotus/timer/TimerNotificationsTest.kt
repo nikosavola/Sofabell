@@ -9,7 +9,8 @@ import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import fi.nikosavola.kellotus.KellotusApp
 import fi.nikosavola.kellotus.R
-import java.time.Duration
+import java.time.Duration as JavaDuration
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -53,10 +54,30 @@ class TimerNotificationsTest {
   fun `a paused card keeps its time however long the pause`() {
     val start = timer.now()
     val paused = Session(Plan.DEFAULT, start).pause(start + 10.seconds)
-    ShadowSystemClock.advanceBy(Duration.ofMinutes(5))
+    ShadowSystemClock.advanceBy(JavaDuration.ofMinutes(5))
     val card = notifications.card(paused, timer.now(), silent = false).headsUpContentView
     val time = card.apply(context, FrameLayout(context)).findViewById<TextView>(R.id.card_time)
     assertEquals("00:35", time.text)
+  }
+
+  @Test
+  fun `the end of a rest and the time to get ready show the set that is coming`() {
+    fun titleAt(now: Duration) =
+      notifications.liveUpdate(session, now).extras.getCharSequence(Notification.EXTRA_TITLE)
+    val setAndRest = Plan.DEFAULT.run { work.length + rest.length }
+    assertEquals("Get ready 1", titleAt(96.seconds))
+    assertEquals("Set 1", titleAt(100.seconds))
+    assertEquals("Rest 1", titleAt(100.seconds + setAndRest - 4.seconds))
+    assertEquals("Get ready 2", titleAt(100.seconds + setAndRest - 3.seconds))
+  }
+
+  @Test
+  fun `the bar waits for the first set`() {
+    fun progressAt(now: Duration) =
+      notifications.liveUpdate(session, now).extras.getInt(Notification.EXTRA_PROGRESS)
+    assertEquals(0, progressAt(96.seconds))
+    assertEquals(4, progressAt(104.seconds))
+    assertEquals(47, progressAt(147.seconds))
   }
 
   @Test
@@ -77,7 +98,7 @@ class TimerNotificationsTest {
       shadowOf(Looper.getMainLooper()).idle()
       return timer.session.value
     }
-    timer.start(Plan.DEFAULT)
+    timer.start(Plan.DEFAULT.copy(getReady = false))
     assertEquals(Phase.REST, pressAndWait(1)?.momentAt(timer.now())?.phase)
     assertTrue(pressAndWait(0)?.isPaused == true)
     assertNull(pressAndWait(1))

@@ -15,6 +15,7 @@ import fi.nikosavola.kellotus.timer.Plan
 import fi.nikosavola.kellotus.timer.Session
 import java.io.File
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import org.junit.Assert.assertEquals
@@ -68,7 +69,8 @@ class ScreenSweepTest(
   @get:Rule(order = 1) val rule = createComposeRule()
 
   private val problems = sortedSetOf<String>()
-  private val plan = Plan.DEFAULT.run { copy(rest = rest.copy(length = 12.minutes + 30.seconds)) }
+  private var plan by
+    mutableStateOf(Plan.DEFAULT.run { copy(rest = rest.copy(length = 12.minutes + 30.seconds)) })
   private var session by mutableStateOf<Session?>(null)
   private var now by mutableStateOf(0.seconds)
 
@@ -82,6 +84,21 @@ class ScreenSweepTest(
     check("setup")
     rule.onNodeWithContentDescription("Sound after set: Bell").performClick()
     check("setup-sounds")
+    plan = plan.copy(getReady = false)
+    check("setup-at-once")
+  }
+
+  @Test
+  fun `getting ready`() {
+    session = Session(plan, startedAt = 5.seconds)
+    show()
+    check("get-ready")
+    session = Session(plan, startedAt = 1_800.milliseconds)
+    check("get-ready-last")
+    session = Session(plan, startedAt = 5.seconds).pause(4.seconds)
+    check("get-ready-paused")
+    session = Session(plan, startedAt = 1_800.milliseconds - plan.run { work.length + rest.length })
+    check("rest-last")
   }
 
   @Test

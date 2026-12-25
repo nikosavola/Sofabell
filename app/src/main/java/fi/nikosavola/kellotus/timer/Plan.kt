@@ -22,7 +22,8 @@ data class Interval(val length: Duration, val cue: Cue) {
   }
 }
 
-data class Plan(val work: Interval, val rest: Interval) {
+/** With [getReady], a short countdown comes before the first set. */
+data class Plan(val work: Interval, val rest: Interval, val getReady: Boolean = true) {
   operator fun get(phase: Phase): Interval =
     when (phase) {
       Phase.WORK -> work
