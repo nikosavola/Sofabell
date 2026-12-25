@@ -39,14 +39,19 @@ jobs:
           base64 -d <<< "$KEYSTORE" > kellotus-release.jks
           printf '%s\n' storeFile=kellotus-release.jks "storePassword=$STORE_PASSWORD" \
             "keyAlias=$KEY_ALIAS" "keyPassword=$KEY_PASSWORD" > keystore.properties
-          ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease
+          ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease \
+            :wear:assembleRelease :wear:bundleRelease
           rm kellotus-release.jks keystore.properties
       - name: Collect Files
         run: |
           mkdir release
-          cp app/build/outputs/apk/release/app-release.apk "release/Sofabell-$GITHUB_REF_NAME.apk"
-          cp app/build/outputs/bundle/release/app-release.aab "release/Sofabell-$GITHUB_REF_NAME.aab"
-          cp app/build/outputs/mapping/release/mapping.txt "release/mapping-$GITHUB_REF_NAME.txt"
+          collect() {
+            cp "$1/build/outputs/apk/release/$1-release.apk" "release/$2-$GITHUB_REF_NAME.apk"
+            cp "$1/build/outputs/bundle/release/$1-release.aab" "release/$2-$GITHUB_REF_NAME.aab"
+            cp "$1/build/outputs/mapping/release/mapping.txt" "release/$2-$GITHUB_REF_NAME-mapping.txt"
+          }
+          collect app Sofabell
+          collect wear Sofabell-wear
       - name: Check Certificate
         # F-Droid only takes an APK signed with the key in the recipe.
         run: |

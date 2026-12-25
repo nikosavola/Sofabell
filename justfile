@@ -41,6 +41,11 @@ assemble:
 build variant='android-13':
     {{ gradle }} -Pvariant={{ trim_start_match(variant, 'variant=') }} :app:assembleRelease :app:bundleRelease
 
+# Build the release APK and bundle of the watch app, unsigned without keystore.properties
+[group('build')]
+build-wear:
+    {{ gradle }} :wear:assembleRelease :wear:bundleRelease
+
 # Synthesize the cue sounds again
 [group('build')]
 cues:
@@ -77,9 +82,10 @@ test variant='android-13':
 [group('test')]
 sweep:
     # A frame left by a screen that is gone would be mistaken for a current one.
-    rm -rf app/build/screen-sweep app/build/journeys
+    rm -rf app/build/screen-sweep app/build/journeys wear/build/screen-sweep
     {{ gradle }} :app:testDebugUnitTest --tests "*ScreenSweepTest" --tests "*JourneyTest"
-    @echo "Frames: app/build/screen-sweep/ and app/build/journeys/"
+    {{ gradle }} :wear:testDebugUnitTest --tests "*WatchSweepTest"
+    @echo "Frames: app/build/screen-sweep/, app/build/journeys/ and wear/build/screen-sweep/"
 
 # Run Google's accessibility checks and call the app functions, on a device or emulator with Android 16 or newer
 [group('test')]
@@ -88,7 +94,7 @@ a11y serial:
 
 # Lint, test and build, matching CI
 [group('test')]
-verify: lint android-lint test build (android-lint 'android-11') (test 'android-11') (build 'android-11')
+verify: lint android-lint test build build-wear (android-lint 'android-11') (test 'android-11') (build 'android-11')
 
 # List connected devices
 [group('device')]
@@ -97,15 +103,23 @@ devices:
 
 # Build and install the release APK, signed with the debug key when there is no keystore.properties
 [group('device')]
-install serial variant='android-13': (build variant)
+install serial variant='android-13': (build variant) (install-built serial 'app')
+
+# Build and install the release APK of the watch app
+[group('device')]
+install-wear serial: build-wear (install-built serial 'wear')
+
+[private]
+install-built serial module:
     #!/usr/bin/env bash
     set -euo pipefail
-    apk=app/build/outputs/apk/release/app-release.apk
+    outputs={{ module }}/build/outputs/apk/release
+    apk=$outputs/{{ module }}-release.apk
     if [ ! -f keystore.properties ]; then
-        apk=app/build/app-release-debugkey.apk
+        apk={{ module }}/build/{{ module }}-release-debugkey.apk
         "$(ls -d "{{ sdk }}"/build-tools/* | sort -V | tail -1)/apksigner" sign \
             --ks ~/.android/debug.keystore --ks-pass pass:android \
-            --out "$apk" app/build/outputs/apk/release/app-release-unsigned.apk
+            --out "$apk" "$outputs/{{ module }}-release-unsigned.apk"
     fi
     {{ adb }} -s "{{ serial }}" install -r "$apk"
 

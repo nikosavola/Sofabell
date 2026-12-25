@@ -30,13 +30,15 @@ jobs:
       - name: Lint, Test and Build
         # The release build has no key here. It is built to run R8 over the app.
         run: >-
-          ./gradlew --no-daemon --continue ktfmtCheck ktlintCheck detekt lintDebug testDebugUnitTest :app:assembleRelease
+          ./gradlew --no-daemon --continue ktfmtCheck ktlintCheck detekt lintDebug testDebugUnitTest
+          :app:assembleRelease :wear:assembleRelease
       # The same commit gives the same hash on every machine, which F-Droid depends on.
-      - name: Print Release Hash
-        run: sha256sum app/build/outputs/apk/release/app-release-unsigned.apk
+      - name: Print Release Hashes
+        run: sha256sum ./*/build/outputs/apk/release/*-release-unsigned.apk
       - name: Lint, Test and Build for Android 11
         run: >-
-          ./gradlew --no-daemon --continue -Pvariant=android-11 lintDebug testDebugUnitTest :app:assembleRelease
+          ./gradlew --no-daemon --continue -Pvariant=android-11 :app:lintDebug :app:testDebugUnitTest
+          :app:assembleRelease
       - name: Upload Reports and Frames
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -44,7 +46,7 @@ jobs:
           name: reports
           path: |
             */build/reports/
-            app/build/screen-sweep/
+            */build/screen-sweep/
             app/build/journeys/
   fdroid:
     name: F-Droid recipe
