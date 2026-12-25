@@ -41,6 +41,11 @@ assemble:
 assemble-release:
     {{ gradle }} :app:assembleRelease :app:bundleRelease
 
+# Build the release APK for Android 11 and 12, which the stores don't get
+[group('build')]
+assemble-android11:
+    {{ gradle }} :app:assembleRelease -Pandroid11
+
 # Synthesize the cue sounds again
 [group('build')]
 cues:

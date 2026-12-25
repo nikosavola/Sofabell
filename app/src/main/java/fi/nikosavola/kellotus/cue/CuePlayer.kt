@@ -5,9 +5,10 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.SoundPool
+import android.os.Build
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
-import android.os.VibratorManager
+import android.os.Vibrator
 import androidx.core.content.getSystemService
 import fi.nikosavola.kellotus.R
 import fi.nikosavola.kellotus.timer.Phase
@@ -33,7 +34,7 @@ class CuePlayer(context: Context, private val scope: CoroutineScope) {
       .setAudioAttributes(attributes)
       .build()
   private val audioManager = checkNotNull(context.getSystemService<AudioManager>())
-  private val vibrator = context.getSystemService<VibratorManager>()?.defaultVibrator
+  private val vibrator = context.getSystemService<Vibrator>()
   // Two, so that the first tick of a very short rest can't cut off the sound before it.
   private val pool = SoundPool.Builder().setMaxStreams(2).setAudioAttributes(attributes).build()
   private val sounds = Cue.entries.associateWith { pool.load(context, it.sound, 1) }
@@ -74,10 +75,16 @@ class CuePlayer(context: Context, private val scope: CoroutineScope) {
         Phase.WORK -> longArrayOf(0, 800)
         Phase.REST -> longArrayOf(0, 150, 100, 150, 100, 150)
       }
+    val effect = VibrationEffect.createWaveform(timings, NO_REPEAT)
     // Alarm usage also vibrates when touch feedback is turned off.
-    vibrator?.vibrate(
-      VibrationEffect.createWaveform(timings, NO_REPEAT),
-      VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM),
-    )
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      vibrator?.vibrate(
+        effect,
+        VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM),
+      )
+    } else {
+      val alarm = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()
+      @Suppress("DEPRECATION") vibrator?.vibrate(effect, alarm)
+    }
   }
 }

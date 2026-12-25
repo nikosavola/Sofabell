@@ -9,6 +9,9 @@ plugins {
   alias(libs.plugins.detekt)
 }
 
+// A separate build for Android 11 and 12, made with `just assemble-android11`.
+val isForAndroid11 = providers.gradleProperty("android11").isPresent
+
 android {
   namespace = "fi.nikosavola.kellotus"
   compileSdk { version = release(37) { minorApiLevel = 2 } }
@@ -21,6 +24,16 @@ android {
     versionName = "0.1.0"
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
+
+  if (isForAndroid11) {
+    defaultConfig {
+      minSdk = 30
+      versionNameSuffix = "-android11"
+    }
+  }
+
+  // The checks for older versions are for the Android 11 build.
+  lint { disable += "ObsoleteSdkInt" }
 
   androidResources { localeFilters += "en" }
 
