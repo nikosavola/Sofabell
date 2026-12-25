@@ -1,0 +1,69 @@
+name: Release
+on:
+  push:
+    tags:
+      - 'v*'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # A cancelled run could leave half a release behind.
+  cancel-in-progress: false
+permissions: {}
+jobs:
+  release:
+    name: Build, sign and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # creates the GitHub release
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check Versions
+        run: python3 tools/check_versions.py "$GITHUB_REF_NAME"
+      # No Gradle cache, which another branch could have written to.
+      - name: Set up Java JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - name: Build
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          : "${KEYSTORE:?Run just release-secrets first}"
+          base64 -d <<< "$KEYSTORE" > kellotus-release.jks
+          printf '%s\n' storeFile=kellotus-release.jks "storePassword=$STORE_PASSWORD" \
+            "keyAlias=$KEY_ALIAS" "keyPassword=$KEY_PASSWORD" > keystore.properties
+          ./gradlew --no-daemon testDebugUnitTest :app:assembleRelease :app:bundleRelease \
+            :wear:assembleRelease :wear:bundleRelease
+          rm kellotus-release.jks keystore.properties
+      - name: Collect Files
+        run: |
+          mkdir release
+          collect() {
+            cp "$1/build/outputs/apk/release/$1-release.apk" "release/$2-$GITHUB_REF_NAME.apk"
+            cp "$1/build/outputs/bundle/release/$1-release.aab" "release/$2-$GITHUB_REF_NAME.aab"
+            cp "$1/build/outputs/mapping/release/mapping.txt" "release/$2-$GITHUB_REF_NAME-mapping.txt"
+          }
+          collect app Sofabell
+          collect wear Sofabell-wear
+      - name: Check Certificate
+        # F-Droid only takes an APK signed with the key in the recipe.
+        run: |
+          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          key=$(sed -n 's/^AllowedAPKSigningKeys: //p' metadata/fi.nikosavola.sofabell.yml)
+          for apk in release/*.apk; do
+            "$apksigner" verify --print-certs "$apk" | grep "$key"
+          done
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          code=$(sed -n 's/^CurrentVersionCode: //p' metadata/fi.nikosavola.sofabell.yml)
+          gh release create "$GITHUB_REF_NAME" release/* --verify-tag --title "Sofabell $GITHUB_REF_NAME" \
+            --notes-file "fastlane/metadata/android/en-US/changelogs/$code.txt"
