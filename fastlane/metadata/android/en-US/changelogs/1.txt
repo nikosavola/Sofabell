@@ -1,0 +1,1 @@
+First release: a set timer and a rest timer that take turns, time to get ready, six sounds, and controls in the notification.
