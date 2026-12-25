@@ -17,6 +17,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import fi.nikosavola.sofabell.MainActivity
 import fi.nikosavola.sofabell.R
+import fi.nikosavola.sofabell.core.R as CoreR
 import fi.nikosavola.sofabell.ui.icon
 import fi.nikosavola.sofabell.ui.label
 import fi.nikosavola.sofabell.ui.screenColors
@@ -52,7 +53,7 @@ class TimerNotifications(private val context: Context) {
     val channel =
       NotificationChannel(
         CHANNEL_ID,
-        context.getString(R.string.channel_timer),
+        context.getString(CoreR.string.channel_timer),
         NotificationManager.IMPORTANCE_HIGH,
       )
     channel.setSound(null, null)
@@ -125,11 +126,11 @@ class TimerNotifications(private val context: Context) {
 
   private fun base(silent: Boolean) =
     NotificationCompat.Builder(context, CHANNEL_ID)
-      .setSmallIcon(R.drawable.ic_exercise)
+      .setSmallIcon(CoreR.drawable.ic_exercise)
       .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
       .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-      .setContentTitle(context.getString(R.string.work))
+      .setContentTitle(context.getString(CoreR.string.work))
       .setContentIntent(MainActivity.pendingIntent(context))
       .setOngoing(true)
       .setSilent(silent)
@@ -137,7 +138,7 @@ class TimerNotifications(private val context: Context) {
   private fun NotificationCompat.Builder.describe(session: Session, moment: Moment) =
     setContentTitle("${context.getString(moment.label)} ${moment.shownSet}")
       // All that the status bar shows next to the time.
-      .setSmallIcon(if (session.isPaused) R.drawable.ic_pause else moment.icon)
+      .setSmallIcon(if (session.isPaused) CoreR.drawable.ic_pause else moment.icon)
 
   /** The set and the rest after it as one bar, with the [badge] moving along. */
   private fun progress(plan: Plan, moment: Moment, badge: Int): ProgressStyle {

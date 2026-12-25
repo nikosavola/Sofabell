@@ -24,7 +24,7 @@ lint:
 # Run Android Lint
 [group('lint')]
 android-lint variant='android-13':
-    {{ gradle }} -Pvariant={{ trim_start_match(variant, 'variant=') }} :app:lintDebug
+    {{ gradle }} -Pvariant={{ trim_start_match(variant, 'variant=') }} lintDebug
 
 # Install prek hooks so format and lint run on every commit
 [group('lint')]
@@ -71,7 +71,7 @@ release-secrets:
 # Run the unit and screen tests on the JVM
 [group('test')]
 test variant='android-13':
-    {{ gradle }} -Pvariant={{ trim_start_match(variant, 'variant=') }} :app:testDebugUnitTest
+    {{ gradle }} -Pvariant={{ trim_start_match(variant, 'variant=') }} testDebugUnitTest
 
 # Check every screen and task at several window and text sizes, and save frames to look at
 [group('test')]

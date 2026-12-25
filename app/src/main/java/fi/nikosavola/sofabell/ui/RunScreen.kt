@@ -63,7 +63,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import fi.nikosavola.sofabell.R
+import fi.nikosavola.sofabell.core.R
 import fi.nikosavola.sofabell.timer.Phase
 import fi.nikosavola.sofabell.timer.Session
 import kotlin.time.Duration

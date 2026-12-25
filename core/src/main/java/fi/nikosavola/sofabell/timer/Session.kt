@@ -9,7 +9,7 @@ import kotlinx.coroutines.delay
 val LEAD_IN: Duration = 5.seconds
 
 /** The seconds before a set that have a tick each. */
-internal const val TICKS = 3
+const val TICKS = 3
 private val RUN_UP = TICKS.seconds
 
 /**

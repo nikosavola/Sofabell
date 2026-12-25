@@ -3,7 +3,7 @@ package fi.nikosavola.sofabell.cue
 import androidx.annotation.DrawableRes
 import androidx.annotation.RawRes
 import androidx.annotation.StringRes
-import fi.nikosavola.sofabell.R
+import fi.nikosavola.sofabell.core.R
 
 /** The sounds to choose from. The names are stored, so keep them when adding more. */
 enum class Cue(

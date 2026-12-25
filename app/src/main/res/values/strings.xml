@@ -1,36 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The screens and the notification use icons, numbers and emoji. These are only read by TalkBack, plus the names
-     that Android itself shows. -->
+<!-- Only read by TalkBack, like the ones in core. -->
 <resources>
-    <string name="app_name" translatable="false">Sofabell</string>
-    <string name="channel_timer">Timer</string>
-
-    <string name="work">Set</string>
-    <string name="rest">Rest</string>
-    <string name="get_ready">Get ready</string>
     <string name="get_ready_first">5 seconds to get ready</string>
-    <string name="work_minutes">Minutes of set</string>
-    <string name="work_seconds">Seconds of set</string>
     <string name="work_sound">Sound after set: %1$s</string>
-    <string name="rest_minutes">Minutes of rest</string>
-    <string name="rest_seconds">Seconds of rest</string>
     <string name="rest_sound">Sound after rest: %1$s</string>
-    <string name="done">Done</string>
-
-    <string name="cue_bell">Bell</string>
-    <string name="cue_whistle">Whistle</string>
-    <string name="cue_horn">Horn</string>
-    <string name="cue_beep">Beeps</string>
-    <string name="cue_chime">Chime</string>
-    <string name="cue_siren">Siren</string>
-
     <string name="privacy">Privacy policy</string>
     <string name="privacy_url" translatable="false">https://nikosavola.github.io/Sofabell/privacy.html</string>
-
-    <string name="start">Start</string>
-    <string name="pause">Pause</string>
-    <string name="resume">Resume</string>
-    <string name="skip">Skip</string>
-    <string name="stop">Stop</string>
-    <string name="set_number">Set %1$d</string>
 </resources>

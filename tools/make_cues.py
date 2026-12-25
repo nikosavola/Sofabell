@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["numpy", "soundfile"]
 # ///
-"""Synthesize the cue sounds into app/src/main/res/raw. Run with `just cues`."""
+"""Synthesize the cue sounds into core/src/main/res/raw. Run with `just cues`."""
 
 from pathlib import Path
 
@@ -10,7 +10,7 @@ import numpy as np
 import soundfile as sf
 
 RATE = 48_000
-OUT = Path(__file__).parent.parent / "app/src/main/res/raw"
+OUT = Path(__file__).parent.parent / "core/src/main/res/raw"
 rng = np.random.default_rng(0)
 
 

@@ -1,7 +1,6 @@
 package fi.nikosavola.sofabell.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
@@ -65,6 +64,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fi.nikosavola.sofabell.R
+import fi.nikosavola.sofabell.core.R as CoreR
 import fi.nikosavola.sofabell.cue.Cue
 import fi.nikosavola.sofabell.timer.Interval
 import fi.nikosavola.sofabell.timer.Phase
@@ -89,22 +89,6 @@ private val WHEELS_WIDTH = 184.dp
 private val WHEEL_WIDTH = 80.dp
 private const val MAX_WHEEL_SCALE = 2f
 
-@get:DrawableRes
-val Phase.icon: Int
-  get() =
-    when (this) {
-      Phase.WORK -> R.drawable.ic_exercise
-      Phase.REST -> R.drawable.ic_chair
-    }
-
-@get:StringRes
-val Phase.label: Int
-  get() =
-    when (this) {
-      Phase.WORK -> R.string.work
-      Phase.REST -> R.string.rest
-    }
-
 /** Both cards have the same controls, so a screen reader has to say which timer one is for. */
 private class SetupLabels(
   @param:StringRes val minutes: Int,
@@ -115,8 +99,10 @@ private class SetupLabels(
 private val Phase.setupLabels: SetupLabels
   get() =
     when (this) {
-      Phase.WORK -> SetupLabels(R.string.work_minutes, R.string.work_seconds, R.string.work_sound)
-      Phase.REST -> SetupLabels(R.string.rest_minutes, R.string.rest_seconds, R.string.rest_sound)
+      Phase.WORK ->
+        SetupLabels(CoreR.string.work_minutes, CoreR.string.work_seconds, R.string.work_sound)
+      Phase.REST ->
+        SetupLabels(CoreR.string.rest_minutes, CoreR.string.rest_seconds, R.string.rest_sound)
     }
 
 /** One card for each timer, and a start button. */
@@ -186,8 +172,8 @@ private fun StartButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     modifier = modifier,
   ) {
     Icon(
-      painterResource(R.drawable.ic_play_arrow),
-      stringResource(R.string.start),
+      painterResource(CoreR.drawable.ic_play_arrow),
+      stringResource(CoreR.string.start),
       Modifier.size(56.dp),
     )
   }
@@ -219,7 +205,7 @@ private fun GetReadyButton(
     modifier = modifier,
   ) {
     Icon(
-      painterResource(if (isOn) R.drawable.ic_timer_5 else R.drawable.ic_timer_5_off),
+      painterResource(if (isOn) CoreR.drawable.ic_timer_5 else R.drawable.ic_timer_5_off),
       stringResource(R.string.get_ready_first),
       Modifier.size(40.dp),
     )
@@ -322,7 +308,7 @@ private fun CueButton(
 ) {
   val label =
     if (choosing) {
-      stringResource(R.string.done)
+      stringResource(CoreR.string.done)
     } else {
       stringResource(phase.setupLabels.sound, stringResource(cue.label))
     }
@@ -350,7 +336,7 @@ private fun CueButton(
           }
         },
   ) {
-    val icon = if (choosing) R.drawable.ic_check else cue.icon
+    val icon = if (choosing) CoreR.drawable.ic_check else cue.icon
     Icon(painterResource(icon), contentDescription = null, Modifier.size(32.dp))
   }
 }

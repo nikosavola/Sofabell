@@ -2,7 +2,7 @@ package fi.nikosavola.sofabell.timer
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import fi.nikosavola.sofabell.R
+import fi.nikosavola.sofabell.core.R
 
 /** A button of the notification. */
 internal enum class TimerButton(

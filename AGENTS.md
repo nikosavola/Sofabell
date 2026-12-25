@@ -1,16 +1,22 @@
 # AGENTS.md
 
-A single-module Compose app. `README.md` says what it does, and `just` lists the commands.
+`README.md` says what the app does, and `just` lists the commands.
 
 ## Layout
+
+`core` has what the phone and the watch share, and `app` is the phone app. In `core`:
 
 - `timer/Session.kt` works out the phase and the time left from one start time. Nothing counts ticks, so nothing drifts.
 - `timer/GymTimer.kt` holds the running session for the whole process. The screen, the service and the notification
   buttons all go through it.
+- `cue/` has the sounds and `PlanStore.kt` the saved times.
+
+In `app`:
+
 - `timer/TimerService.kt` follows the session, plays the sounds and updates the notification.
 - `timer/TimerNotifications.kt` has the two looks of the notification. `TimerCard.kt` is the one that pops up.
 - `assistant/TimerFunctions.kt` has the app functions, which let an assistant run the timer.
-- `cue/` has the sounds, `PlanStore.kt` the saved times, and `ui/` the two screens.
+- `ui/` has the two screens.
 
 ## Rules
 

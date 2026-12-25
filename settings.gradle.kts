@@ -22,4 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Sofabell"
 
-include(":app")
+include(":app", ":core")

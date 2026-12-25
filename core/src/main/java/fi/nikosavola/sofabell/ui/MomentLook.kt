@@ -2,9 +2,25 @@ package fi.nikosavola.sofabell.ui
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import fi.nikosavola.sofabell.R
+import fi.nikosavola.sofabell.core.R
 import fi.nikosavola.sofabell.timer.Moment
 import fi.nikosavola.sofabell.timer.Phase
+
+@get:DrawableRes
+val Phase.icon: Int
+  get() =
+    when (this) {
+      Phase.WORK -> R.drawable.ic_exercise
+      Phase.REST -> R.drawable.ic_chair
+    }
+
+@get:StringRes
+val Phase.label: Int
+  get() =
+    when (this) {
+      Phase.WORK -> R.string.work
+      Phase.REST -> R.string.rest
+    }
 
 @get:DrawableRes
 val Moment.icon: Int

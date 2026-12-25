@@ -10,7 +10,7 @@ import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import androidx.core.content.getSystemService
-import fi.nikosavola.sofabell.R
+import fi.nikosavola.sofabell.core.R
 import fi.nikosavola.sofabell.timer.Phase
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope

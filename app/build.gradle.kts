@@ -4,9 +4,6 @@ plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.ksp)
-  alias(libs.plugins.ktfmt)
-  alias(libs.plugins.ktlint)
-  alias(libs.plugins.detekt)
 }
 
 // The stores get android-13. `just build variant=android-11` is for older phones.
@@ -78,27 +75,18 @@ android {
 
 kotlin { jvmToolchain(21) }
 
-ktfmt { googleStyle() }
-
-detekt {
-  buildUponDefaultConfig = true
-  allRules = true
-  config.setFrom(rootProject.file("config/detekt/detekt.yml"))
-}
-
 dependencies {
+  implementation(project(":core"))
   implementation(platform(libs.compose.bom))
   implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.appfunctions)
   implementation(libs.androidx.core.ktx)
-  implementation(libs.androidx.datastore.preferences)
   implementation(libs.androidx.lifecycle.process)
   implementation(libs.androidx.lifecycle.runtime.compose)
   implementation(libs.androidx.lifecycle.service)
   implementation(libs.compose.foundation)
   implementation(libs.compose.material3)
   implementation(libs.compose.ui)
-  implementation(libs.kotlinx.coroutines.android)
   ksp(libs.androidx.appfunctions.compiler)
 
   testImplementation(platform(libs.compose.bom))
@@ -113,6 +101,4 @@ dependencies {
   androidTestImplementation(libs.compose.ui.test.junit4)
   debugImplementation(platform(libs.compose.bom))
   debugImplementation(libs.compose.ui.test.manifest)
-
-  detektPlugins(libs.compose.rules.detekt)
 }
