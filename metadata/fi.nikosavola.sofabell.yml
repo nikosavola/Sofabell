@@ -27,5 +27,6 @@ AllowedAPKSigningKeys: 5e6ea003683f05c3f390dcce389487335de52b1368525398c1cf90326
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
+UpdateCheckData: app/build.gradle.kts|versionCode = (\d+)|.|versionName = "(.+)"
 CurrentVersion: 0.1.0
 CurrentVersionCode: 1
