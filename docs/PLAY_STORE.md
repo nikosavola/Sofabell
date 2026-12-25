@@ -91,7 +91,9 @@ happens in over 5% of sessions. The app holds one only while a timer runs, and r
 
 ## Foreground service
 
-Type: special use. Use case, if none in the list fits: "Workout interval timer".
+Type: special use, with "other" as the only use case to choose. The form has one field for the text, so the first release
+has the three texts below in a shorter form. It opens from the error on the review page of the release, not from the app
+content page.
 
 Description:
 
@@ -142,7 +144,7 @@ Gemini only calls the functions of apps in its developer preview. Once the app e
 | Example prompt | `@Sofabell which set am I on?` |
 | Example prompt | `Pause my timer in Sofabell` |
 | Policy URL | <https://nikosavola.github.io/Sofabell/privacy.html> |
-| Terms of Service URL | <https://nikosavola.github.io/Sofabell/terms.html>, once it is online |
+| Terms of Service URL | <https://nikosavola.github.io/Sofabell/terms.html> |
 
 ## Wear OS
 

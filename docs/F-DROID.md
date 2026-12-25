@@ -7,7 +7,7 @@ F-Droid builds the app from the tagged source with `metadata/fi.nikosavola.sofab
 
 | Requirement | State |
 | --- | --- |
-| Public repository | Open, the repository is private |
+| Public repository | Yes, since 25 December 2026 |
 | Six months of public development | Exempt, the author already has two apps on F-Droid |
 | Free licence for code and assets | Apache 2.0, see the README for the icons and sounds |
 | Only free dependencies from known repositories | AndroidX and kotlinx from Google and Maven Central |
