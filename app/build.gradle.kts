@@ -5,6 +5,11 @@ plugins {
   alias(libs.plugins.compose.compiler)
 }
 
+// The stores get android-13. `just build variant=android-11` is for older phones.
+val variant = providers.gradleProperty("variant").getOrElse("android-13")
+
+require(variant in listOf("android-13", "android-11")) { "Unknown variant: $variant" }
+
 android {
   namespace = "fi.nikosavola.sofabell"
   compileSdk { version = release(37) { minorApiLevel = 2 } }
@@ -17,6 +22,24 @@ android {
     versionName = "0.1.0"
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
+
+  if (variant == "android-11") {
+    defaultConfig {
+      minSdk = 30
+      versionNameSuffix = "-android11"
+    }
+  }
+
+  // The tests run on a version that the variant is for.
+  sourceSets["test"]
+    .resources
+    .directories
+    .add(
+      if (variant == "android-11") "src/testAndroid11/resources" else "src/testAndroid13/resources",
+    )
+
+  // The checks for older versions are for the Android 11 build.
+  lint { disable += "ObsoleteSdkInt" }
 
   androidResources { localeFilters += "en" }
 
