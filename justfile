@@ -81,7 +81,7 @@ sweep:
     {{ gradle }} :app:testDebugUnitTest --tests "*ScreenSweepTest" --tests "*JourneyTest"
     @echo "Frames: app/build/screen-sweep/ and app/build/journeys/"
 
-# Run Google's accessibility checks on every screen, on a device or emulator with Android 14 or newer
+# Run Google's accessibility checks and call the app functions, on a device or emulator with Android 16 or newer
 [group('test')]
 a11y serial:
     ANDROID_SERIAL="{{ serial }}" {{ gradle }} :app:connectedDebugAndroidTest
