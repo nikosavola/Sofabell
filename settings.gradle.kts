@@ -21,3 +21,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Sofabell"
+
+include(":core")
