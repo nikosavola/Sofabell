@@ -1,0 +1,52 @@
+# allRules is on in build.gradle.kts, and these are the exceptions.
+comments:
+  AbsentOrWrongFileLicense:
+    active: false
+  DocumentationOverPrivateFunction:
+    active: false
+  DocumentationOverPrivateProperty:
+    active: false
+  UndocumentedPublicClass:
+    active: false
+  UndocumentedPublicFunction:
+    active: false
+  UndocumentedPublicProperty:
+    active: false
+complexity:
+  # CyclomaticComplexMethod and LongMethod measure the same.
+  CognitiveComplexMethod:
+    active: false
+  LabeledExpression:
+    active: false
+  # The length of a UI tree says little about its complexity.
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    active: false
+naming:
+  # Composables start with a capital, and the names of tests are sentences.
+  FunctionNaming:
+    functionPattern: '[a-zA-Z][a-zA-Z0-9]*'
+    excludes: ['**/test/**']
+  FunctionNameMaxLength:
+    active: false
+potential-bugs:
+  LateinitUsage:
+    active: false
+style:
+  # The companion object of a test comes first, because it has the parameters.
+  ClassOrdering:
+    active: false
+  DataClassContainsFunctions:
+    active: false
+  MagicNumber:
+    active: false
+  # Small related types share a file.
+  OneTopLevelClassOrObjectPerFile:
+    active: false
+  StringShouldBeRawString:
+    active: false
+Compose:
+  # The compiler skips composables with an unchanged List too.
+  UnstableCollections:
+    active: false
