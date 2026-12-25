@@ -1,0 +1,91 @@
+package fi.nikosavola.sofabell.wear
+
+import android.Manifest
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.media.AudioManager
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.core.app.PendingIntentCompat
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.wear.compose.foundation.LocalAmbientModeManager
+import androidx.wear.compose.foundation.rememberAmbientModeManager
+import fi.nikosavola.sofabell.wear.ui.WatchActions
+import fi.nikosavola.sofabell.wear.ui.WatchScreen
+import fi.nikosavola.sofabell.wear.ui.WatchTheme
+
+class MainActivity : ComponentActivity() {
+  private val app by lazy { application as WearApp }
+
+  // The timer starts whatever the answer is. It only waits, so the question can't eat into the set.
+  private val askToNotify =
+    registerForActivityResult(RequestPermission()) {
+      isAsking = false
+      startTimer()
+    }
+
+  /** Android answers a second question at once, which would start the timer behind the first. */
+  private var isAsking = false
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    installSplashScreen()
+    super.onCreate(savedInstanceState)
+    volumeControlStream = AudioManager.STREAM_MUSIC
+    val actions =
+      WatchActions(
+        onLengthChange = { phase, length ->
+          app.planStore.update(phase) { it.copy(length = length) }
+        },
+        onRumbleChange = { phase, rumble ->
+          app.cues.rumble(rumble)
+          app.planStore.update(phase) { it.copy(rumble = rumble) }
+        },
+        onSoundChange = { isOn ->
+          if (isOn) app.planStore.plan.value?.let { app.cues.play(it.work.cue) }
+          app.planStore.update { it.copy(hasSound = isOn) }
+        },
+        onDimmedTimeChange = { isOn ->
+          app.planStore.update { it.copy(showsDimmedTime = isOn) }
+        },
+        onStart = ::askAndStart,
+        onPress = app.timer::press,
+      )
+    setContent {
+      val plan by app.planStore.plan.collectAsStateWithLifecycle()
+      val session by app.timer.session.collectAsStateWithLifecycle()
+      // Only the running timer has a dimmed look of its own. The rest is up to the system.
+      val ambient = session?.let { rememberAmbientModeManager() }
+      CompositionLocalProvider(LocalAmbientModeManager provides ambient) {
+        WatchTheme { WatchScreen(plan, session, app.timer.now, actions) }
+      }
+    }
+  }
+
+  private fun askAndStart() {
+    if (isAsking) return
+    isAsking = true
+    askToNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
+  }
+
+  private fun startTimer() {
+    app.timer.start(app.planStore.plan.value ?: return)
+    WearTimerService.start(this)
+  }
+
+  companion object {
+    fun pendingIntent(context: Context): PendingIntent {
+      val intent =
+        Intent(context, MainActivity::class.java)
+          .setAction(Intent.ACTION_MAIN)
+          .addCategory(Intent.CATEGORY_LAUNCHER)
+          .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+      return checkNotNull(PendingIntentCompat.getActivity(context, 0, intent, 0, false))
+    }
+  }
+}
