@@ -1,0 +1,42 @@
+# Runs with prek, which starts hooks of the same priority together.
+# F-Droid's own tool formats the recipe.
+exclude: ^metadata/
+repos:
+  - repo: local
+    hooks:
+      - id: kotlin-format
+        name: Kotlin format (ktfmt)
+        entry: ./gradlew ktfmtFormat --no-daemon
+        language: system
+        files: \.kts?$
+        pass_filenames: false
+        priority: 10
+      - id: kotlin-lint
+        name: Kotlin lint (ktfmt, ktlint and detekt)
+        entry: ./gradlew ktfmtCheck ktlintCheck detekt --no-daemon
+        language: system
+        files: \.kts?$
+        pass_filenames: false
+        priority: 20
+  - repo: https://github.com/google/yamlfmt
+    rev: v0.21.0
+    hooks:
+      - id: yamlfmt
+        priority: 10
+        args: [-conf, ".github/.yamlfmt.yaml"]
+  - repo: https://github.com/adrienverge/yamllint.git
+    rev: v1.38.0
+    hooks:
+      - id: yamllint
+        priority: 20
+        args: [--strict, "-c=.github/.yamllint.yaml"]
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+        priority: 20
+  - repo: https://github.com/woodruffw/zizmor-pre-commit
+    rev: v1.26.1
+    hooks:
+      - id: zizmor
+        priority: 20
