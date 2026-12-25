@@ -9,8 +9,10 @@ plugins {
   alias(libs.plugins.detekt)
 }
 
-// A separate build for Android 11 and 12, made with `just assemble-android11`.
-val isForAndroid11 = providers.gradleProperty("android11").isPresent
+// The stores get android-13. `just build variant=android-11` is for older phones.
+val variant = providers.gradleProperty("variant").getOrElse("android-13")
+
+require(variant in listOf("android-13", "android-11")) { "Unknown variant: $variant" }
 
 android {
   namespace = "fi.nikosavola.kellotus"
@@ -25,7 +27,7 @@ android {
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
-  if (isForAndroid11) {
+  if (variant == "android-11") {
     defaultConfig {
       minSdk = 30
       versionNameSuffix = "-android11"

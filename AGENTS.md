@@ -36,6 +36,8 @@ A single-module Compose app. `README.md` says what it does, and `just` lists the
   `not READY`.
 - A change to a screen needs a look at the frames from `just sweep`. The tap budgets in `JourneyTest` only go up on
   purpose.
+- `just build variant=android-11` makes the APK for older phones, and the stores get the default. Guard newer APIs with
+  `SDK_INT`. Lint only finds a missing guard in the `android-11` variant, which `just verify` and CI also check.
 
 - Keep `versionCode` and `versionName` literal in `app/build.gradle.kts`, because F-Droid reads them as text. A version
   also changes the recipe in `metadata/` and needs a changelog in `fastlane/`. `tools/check_versions.py` compares them.

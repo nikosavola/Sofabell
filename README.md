@@ -17,7 +17,7 @@ until you stop. A sound of your choice ends each one, so you can leave the phone
 - On Android 16 and newer, assistants can start, pause, skip, stop and read the timer through
   [app functions](https://developer.android.com/ai/appfunctions). Android only lets a few assistants use them so far.
 
-It needs Android 13 or newer. `just assemble-android11` makes a separate APK for Android 11 and 12. The countdown in the status bar and the app functions need Android 16.
+It needs Android 13 or newer. For Android 11 and 12, build a separate APK with `just build variant=android-11`. The countdown in the status bar and the app functions need Android 16.
 
 ## Development
 

@@ -23,8 +23,8 @@ lint:
 
 # Run Android Lint
 [group('lint')]
-android-lint:
-    {{ gradle }} :app:lintDebug
+android-lint variant='android-13':
+    {{ gradle }} -Pvariant={{ trim_start_match(variant, 'variant=') }} :app:lintDebug
 
 # Install prek hooks so format and lint run on every commit
 [group('lint')]
@@ -36,15 +36,10 @@ install-pre:
 assemble:
     {{ gradle }} :app:assembleDebug
 
-# Build the minified release APK and bundle, unsigned when there is no keystore.properties
+# Build the release APK and bundle, unsigned without keystore.properties. For older phones: variant=android-11
 [group('build')]
-assemble-release:
-    {{ gradle }} :app:assembleRelease :app:bundleRelease
-
-# Build the release APK for Android 11 and 12, which the stores don't get
-[group('build')]
-assemble-android11:
-    {{ gradle }} :app:assembleRelease -Pandroid11
+build variant='android-13':
+    {{ gradle }} -Pvariant={{ trim_start_match(variant, 'variant=') }} :app:assembleRelease :app:bundleRelease
 
 # Synthesize the cue sounds again
 [group('build')]
@@ -75,8 +70,8 @@ release-secrets:
 
 # Run the unit and screen tests on the JVM
 [group('test')]
-test:
-    {{ gradle }} :app:testDebugUnitTest
+test variant='android-13':
+    {{ gradle }} -Pvariant={{ trim_start_match(variant, 'variant=') }} :app:testDebugUnitTest
 
 # Check every screen and task at several window and text sizes, and save frames to look at
 [group('test')]
@@ -93,7 +88,7 @@ a11y serial:
 
 # Lint, test and build, matching CI
 [group('test')]
-verify: lint android-lint test assemble-release
+verify: lint android-lint test build (android-lint 'android-11') (test 'android-11') (build 'android-11')
 
 # List connected devices
 [group('device')]
@@ -102,7 +97,7 @@ devices:
 
 # Build and install the release APK, signed with the debug key when there is no keystore.properties
 [group('device')]
-install serial: assemble-release
+install serial variant='android-13': (build variant)
     #!/usr/bin/env bash
     set -euo pipefail
     apk=app/build/outputs/apk/release/app-release.apk
