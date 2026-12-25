@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only read by TalkBack, like the ones in core, except for the privacy policy. -->
+<resources>
+    <string name="work_length">Set, %1$s</string>
+    <string name="rest_length">Rest, %1$s</string>
+    <string name="change_vibration">Change the vibration, %1$s</string>
+    <string name="sound">Sound</string>
+    <string name="dimmed_time">Time on the dimmed screen</string>
+    <string name="privacy_text">Sofabell collects no data and has no internet permission. Your settings stay on this watch and in its backup.\n\nFull privacy policy:\nnikosavola.github.io/\u200BSofabell/\u200Bprivacy.html</string>
+</resources>
