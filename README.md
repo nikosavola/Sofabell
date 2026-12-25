@@ -20,14 +20,24 @@ until you stop. A sound of your choice ends each one, so you can leave the phone
 It needs Android 13 or newer. The countdown in the status bar and the app functions need Android 16. For Android 11 and
 12, build a separate APK with `just build variant=android-11`.
 
+## Watch
+
+`wear` is a version for Wear OS 3 and newer. It has the same timer with a screen for a round watch, vibrates at the end
+of each set and rest, and works without a phone. It is new and has only run on an emulator so far. Put it on a watch with
+`just install-wear SERIAL`.
+
+| Set | Setup | Rest | Time |
+| --- | --- | --- | --- |
+| ![](design/wear-screenshots/1.png) | ![](design/wear-screenshots/2.png) | ![](design/wear-screenshots/3.png) | ![](design/wear-screenshots/4.png) |
+
 ## Development
 
 Run `just` to see all recipes. `just verify` does the same as CI, and `just install SERIAL` puts the release build on a
 phone. It is signed with the debug key unless there is a `keystore.properties` with the release key.
 
 `just sweep` draws every screen at several window and text sizes, checks it for cut text, small targets and missing
-labels, and carries out the common tasks while counting taps. The frames are in `app/build/screen-sweep` and
-`app/build/journeys`.
+labels, and carries out the common tasks while counting taps. The frames are in `app/build/screen-sweep`,
+`app/build/journeys` and `wear/build/screen-sweep`.
 
 `just a11y SERIAL` runs the checks of Google's Accessibility Scanner on every screen of a device, and calls the app
 functions.

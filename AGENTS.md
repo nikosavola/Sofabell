@@ -4,7 +4,7 @@
 
 ## Layout
 
-`core` has what the phone and the watch share, and `app` is the phone app. In `core`:
+`core` has what the phone and the watch share, `app` is the phone app and `wear` the watch app. In `core`:
 
 - `timer/Session.kt` works out the phase and the time left from one start time. Nothing counts ticks, so nothing drifts.
 - `timer/GymTimer.kt` holds the running session for the whole process. The screen, the service and the notification
@@ -17,6 +17,9 @@ In `app`:
 - `timer/TimerNotifications.kt` has the two looks of the notification. `TimerCard.kt` is the one that pops up.
 - `assistant/TimerFunctions.kt` has the app functions, which let an assistant run the timer.
 - `ui/` has the two screens.
+
+In `wear`, `WearTimerService.kt` does the work of `TimerService`, `OngoingTimer.kt` puts the timer on the watch face, and
+`ui/` has the screens. The two apps never talk to each other. The library for that is Google's and not free software.
 
 ## Rules
 
@@ -49,6 +52,9 @@ In `app`:
   also changes the recipe in `metadata/` and needs a changelog in `fastlane/`. `tools/check_versions.py` compares them.
 - A new permission or data leaving the phone changes `docs/PLAY_STORE.md`, the store description and the privacy policy,
   which is `Sofabell/privacy.html` in the nikosavola.github.io repository, next to `terms.html`.
+- The watch app has the version name of the phone app, and its version code plus 1000.
+- Keep the watch app black, with no seconds, buttons or animation while the screen is dimmed. Leave the progress ring of
+  the Wear library alone: it animates to each new value, so a value that changes every frame never moves it.
 - Dependencies come from Google's Maven repository and Maven Central, and are free software. F-Droid takes nothing else.
 
 ## Checks on a device

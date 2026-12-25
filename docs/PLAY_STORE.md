@@ -143,6 +143,42 @@ Gemini only calls the functions of apps in its developer preview. Once the app e
 | Policy URL | <https://nikosavola.github.io/Sofabell/privacy.html> |
 | Terms of Service URL | <https://nikosavola.github.io/Sofabell/terms.html>, once it is online |
 
+## Wear OS
+
+The watch app goes into the same Play app as the phone app: same application id, same key and same listing, with a
+bundle and a release track of its own. It works without a phone and doesn't talk to the phone app. Both can also be
+released alone, so the watch app can follow later.
+
+1. Finish the phone listing first. Every form in [App content](#app-content) counts for both.
+2. Try the release build on a real watch. The emulator says nothing about how strong the vibration feels, or the battery.
+3. Test and release > Advanced settings > Form factors: add Wear OS.
+4. Upload `design/wear-screenshots/` as the Wear OS screenshots, and add the paragraph below to the full description.
+   Google's quality guidelines no longer ask for it, but the publishing guide still has a listing without the words
+   "Wear OS" as a common reason for a rejection.
+5. Choose the Wear OS track in the menu at the top of the testing or production page, and upload the bundle from
+   `just build-wear` there. The phone bundle stays on its own track.
+6. Once the closed testing track has a release, opt in to Wear OS in Form factors and accept the review policy. The review of the watch app is separate from that of the phone app.
+
+```text
+On your watch
+Sofabell also runs on Wear OS, with no phone needed. Your watch vibrates at the end of every set and rest, and the timer stays one tap away on the watch face.
+```
+
+The paragraph and the screenshots stay out of `fastlane/` until then, because F-Droid shows that text too and only has
+the phone app.
+
+| Requirement | State |
+| --- | --- |
+| Version code | 1000 more than the phone app, as every code can be used once per app |
+| Target API level 35 or higher | 37 |
+| Works without a phone | `com.google.android.wearable.standalone` is true |
+| Black background, 48 dp icon on the splash screen | Yes |
+| Ongoing activity on the watch face | Yes, if notifications are allowed |
+| Swipe right closes the screen | Yes, and the timer goes on |
+| Always-on display | Shows the minutes, without seconds or buttons |
+| Small round screens and large text | Checked at 192 and 227 dp by `WatchSweepTest` |
+| Foreground service | Special use, with the same reasons as above. The video needs a part with the watch |
+
 ## Accessibility
 
 Play has no accessibility requirement for publishing. Its pre-launch report tests for it, and Google's core app quality
@@ -179,5 +215,7 @@ guidelines have these minimums:
 - [Health content policy](https://support.google.com/googleplay/android-developer/answer/12261419)
 - [Listing images](https://support.google.com/googleplay/android-developer/answer/9866151)
 - [Testing for new personal accounts](https://support.google.com/googleplay/android-developer/answer/14151465)
+- [Wear OS app quality](https://developer.android.com/docs/quality-guidelines/wear-app-quality)
+- [Wear OS distribution](https://developer.android.com/training/wearables/packaging)
 - [Core app quality](https://developer.android.com/docs/quality-guidelines/core-app-quality)
 - [Wake locks](https://developer.android.com/google/play/vitals/excessive-wakelock)
