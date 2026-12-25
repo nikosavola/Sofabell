@@ -113,7 +113,8 @@ No other type fits. The app does not play media continuously, so mediaPlayback w
 
 The video has to show the steps that start the service. Record it on a phone, with the sound: press play, open another
 app, wait for the sound and the card at the end of the set, open the notifications, turn the screen off and on, go back
-to the app, pause and stop. Upload it to YouTube as unlisted. Timers of 15 seconds keep it short.
+to the app, pause and stop. Timers of 15 seconds keep it short. The first one is online at
+<https://nikosavola.github.io/Sofabell/foreground-service.mp4>, from an emulator and without the sound.
 
 ## App functions
 
