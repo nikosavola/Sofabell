@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only read by TalkBack, like the ones in core. -->
+<resources>
+    <string name="get_ready_first">5 seconds to get ready</string>
+    <string name="work_sound">Sound after set: %1$s</string>
+    <string name="rest_sound">Sound after rest: %1$s</string>
+    <string name="privacy_url" translatable="false">https://nikosavola.github.io/Sofabell/privacy.html</string>
+</resources>
