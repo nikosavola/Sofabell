@@ -6,6 +6,8 @@ THE TIMERS
 - Six sounds: bell, whistle, horn, beeps, chime and siren. The set and the rest can have different ones.
 - Your music gets quieter for a moment while a sound plays, and the phone vibrates too.
 - Orange is the set and blue is the rest, with digits you can read from the bench.
+- Five seconds to get ready before the first set. One tap turns that off.
+- Before every set, the last three seconds tick and the colour of the set rises on the screen.
 - The app counts your sets. Skip ends a set early, and pause waits as long as you like.
 
 WITH THE SCREEN OFF OR IN ANOTHER APP
@@ -23,7 +25,7 @@ ACCESSIBILITY
 PRIVACY
 
 - No account, no ads and no tracking. The app has no internet permission.
-- It only stores your two times and the two sounds.
+- It only stores your two times, the two sounds and whether you want time to get ready.
 
 Kellotus needs Android 13 or newer. It is open source under the Apache 2.0 licence.
 

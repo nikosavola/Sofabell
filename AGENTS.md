@@ -27,6 +27,8 @@ A single-module Compose app. `README.md` says what it does, and `just` lists the
   card is only up for a few seconds, and a plain Live Update takes its place.
 - A button in the notification must not move or remove what is under the finger. A silent update removes a card that has
   popped up.
+- The time to get ready is the rest of set 0, so pause, skip and the sound at its end work as in any rest. What the
+  screen and the notification show for it is in `ui/MomentLook.kt`.
 - Orange is the set and blue is the rest, everywhere. The icon and the shape of the ring say the same without colour.
 - The wheels move in steps of 5 seconds and keep their momentum. Material's `ScrollField` does not.
 - Stop shows only while paused, in the app and in the notification, so that a stray tap can't lose the set count.

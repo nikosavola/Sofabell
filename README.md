@@ -11,6 +11,8 @@ until you stop. A sound of your choice ends each one, so you can leave the phone
 - The sound plays over your music, which gets quieter for a moment. The phone also vibrates.
 - With the screen off or another app open, the timer goes on. The time left stays in the status bar, and a card
   with pause and skip pops up at every change.
+- The first set starts after five seconds to get ready. The stopwatch button turns that off, and skip starts at once.
+- The last three seconds before every set tick, while the colour of the set rises on the screen.
 - Skip ends a set early. Pause waits for as long as you like, and is also the way to stop.
 - On Android 16 and newer, assistants can start, pause, skip, stop and read the timer through
   [app functions](https://developer.android.com/ai/appfunctions). Android only lets a few assistants use them so far.
@@ -26,7 +28,8 @@ phone. It is signed with the debug key unless there is a `keystore.properties` w
 labels, and carries out the common tasks while counting taps. The frames are in `app/build/screen-sweep` and
 `app/build/journeys`.
 
-`just a11y SERIAL` runs the checks of Google's Accessibility Scanner on every screen of a device.
+`just a11y SERIAL` runs the checks of Google's Accessibility Scanner on every screen of a device, and calls the app
+functions.
 
 - [Releasing](docs/RELEASING.md): the release key, versions and tags
 - [Play Store submission](docs/PLAY_STORE.md): the listing, permissions and forms

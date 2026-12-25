@@ -55,7 +55,7 @@ Everything is in `fastlane/metadata/android/en-US/`, which F-Droid reads too.
 | EU trader status | The same as for the other apps of the account |
 | Foreground service | Special use, see below |
 
-Data safety only counts what leaves the phone. The app has no internet permission, and the times and sounds stay in its
+Data safety only counts what leaves the phone. The app has no internet permission, and the settings stay in its
 own storage. Android's backup of them goes to the user's own account, not to the developer.
 
 Passing data to another app on the phone counts as sharing, and an assistant can read the state of the timer through the
