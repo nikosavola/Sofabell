@@ -1,4 +1,4 @@
-# Kellotus
+# Sofabell
 
 A gym interval timer for Android. Set how long a set lasts and how long to rest, press play, and the two take turns
 until you stop. A sound of your choice ends each one, so you can leave the phone on the floor.
@@ -17,7 +17,8 @@ until you stop. A sound of your choice ends each one, so you can leave the phone
 - On Android 16 and newer, assistants can start, pause, skip, stop and read the timer through
   [app functions](https://developer.android.com/ai/appfunctions). Android only lets a few assistants use them so far.
 
-It needs Android 13 or newer. For Android 11 and 12, build a separate APK with `just build variant=android-11`. The countdown in the status bar and the app functions need Android 16.
+It needs Android 13 or newer. The countdown in the status bar and the app functions need Android 16. For Android 11 and
+12, build a separate APK with `just build variant=android-11`.
 
 ## Development
 
@@ -34,7 +35,7 @@ functions.
 - [Releasing](docs/RELEASING.md): the release key, versions and tags
 - [Play Store submission](docs/PLAY_STORE.md): the listing, permissions and forms
 - [F-Droid submission](docs/F-DROID.md): the recipe and its checks
-- [Privacy policy](https://nikosavola.github.io/Kellotus/privacy.html): `Kellotus/privacy.html` in the
+- [Privacy policy](https://nikosavola.github.io/Sofabell/privacy.html): `Sofabell/privacy.html` in the
   [nikosavola.github.io](https://github.com/nikosavola/nikosavola.github.io) repository
 
 ## Licence

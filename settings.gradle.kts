@@ -20,6 +20,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Kellotus"
+rootProject.name = "Sofabell"
 
 include(":app")

@@ -2,7 +2,7 @@
 <!-- The screens and the notification use icons, numbers and emoji. These are only read by TalkBack, plus the names
      that Android itself shows. -->
 <resources>
-    <string name="app_name" translatable="false">Kellotus</string>
+    <string name="app_name" translatable="false">Sofabell</string>
     <string name="channel_timer">Timer</string>
 
     <string name="work">Set</string>
@@ -25,7 +25,7 @@
     <string name="cue_siren">Siren</string>
 
     <string name="privacy">Privacy policy</string>
-    <string name="privacy_url" translatable="false">https://nikosavola.github.io/Kellotus/privacy.html</string>
+    <string name="privacy_url" translatable="false">https://nikosavola.github.io/Sofabell/privacy.html</string>
 
     <string name="start">Start</string>
     <string name="pause">Pause</string>

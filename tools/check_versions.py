@@ -12,7 +12,7 @@ def find(pattern: str, text: str) -> str:
 
 
 gradle = (root / "app/build.gradle.kts").read_text()
-recipe = (root / "metadata/fi.nikosavola.kellotus.yml").read_text()
+recipe = (root / "metadata/fi.nikosavola.sofabell.yml").read_text()
 
 name = find(r'versionName = "(.+)"', gradle)
 code = find(r"versionCode = (\d+)", gradle)

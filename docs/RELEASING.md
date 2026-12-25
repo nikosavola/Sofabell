@@ -32,14 +32,14 @@ Android only installs apps of verified developers without extra steps, first in 
 them. Creating the app in Play Console registers the package name with Google's key. Add the release key by hand:
 
 1. Open Android developer verification in Play Console.
-2. Open `fi.nikosavola.kellotus`, or register it as a new package name.
+2. Open `fi.nikosavola.sofabell`, or register it as a new package name.
 3. Add the fingerprint above as a key.
 
 ## New version
 
 1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`. F-Droid reads them as text, so keep them literal.
 2. Write `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`.
-3. Change the versions in `metadata/fi.nikosavola.kellotus.yml`.
+3. Change the versions in `metadata/fi.nikosavola.sofabell.yml`.
 4. Commit, tag the commit `vX.Y.Z` and push both.
 
 `.github/workflows/release.yml` checks that the versions match, builds from the tag and makes a GitHub release with

@@ -1,10 +1,10 @@
-# justfile for Kellotus. Run `just` to see all recipes.
+# justfile for Sofabell. Run `just` to see all recipes.
 
 max_workers := env('JUST_MAX_WORKERS', '2')
 sdk := env('ANDROID_HOME', env('ANDROID_SDK_ROOT', if os() == 'macos' { env('HOME') + '/Library/Android/sdk' } else { env('HOME') + '/Android/Sdk' }))
 gradle := 'ANDROID_HOME="' + sdk + '" ./gradlew --max-workers=' + max_workers
 adb := sdk + '/platform-tools/adb'
-package := 'fi.nikosavola.kellotus'
+package := 'fi.nikosavola.sofabell'
 store_images := 'fastlane/metadata/android/en-US/images'
 
 # List available recipes

@@ -1,6 +1,6 @@
 # F-Droid submission
 
-F-Droid builds the app from the tagged source with `metadata/fi.nikosavola.kellotus.yml`. The texts and images come from
+F-Droid builds the app from the tagged source with `metadata/fi.nikosavola.sofabell.yml`. The texts and images come from
 `fastlane/metadata/android/en-US/` of the tag. The rules were checked on 24 December 2026.
 
 ## Requirements
@@ -21,18 +21,18 @@ can't be turned on later, because the first published signature stays.
 
 ## Submission
 
-1. Make the repository public and check that the release of the tag has `Kellotus-vX.Y.Z.apk`.
-2. Fork [fdroiddata](https://gitlab.com/fdroid/fdroiddata) and make a branch named `fi.nikosavola.kellotus`.
+1. Make the repository public and check that the release of the tag has `Sofabell-vX.Y.Z.apk`.
+2. Fork [fdroiddata](https://gitlab.com/fdroid/fdroiddata) and make a branch named `fi.nikosavola.sofabell`.
 3. Copy the recipe to `metadata/`, without its first comment. Replace `__COMMIT__` with the full hash of the tag.
-4. Run `fdroid rewritemeta fi.nikosavola.kellotus` and `fdroid lint fi.nikosavola.kellotus`.
-5. Open a merge request titled `New app: Kellotus` with the default template.
+4. Run `fdroid rewritemeta fi.nikosavola.sofabell` and `fdroid lint fi.nikosavola.sofabell`.
+5. Open a merge request titled `New app: Sofabell` with the default template.
 
 After that every new tag is picked up by itself.
 
 ## Merge request text
 
 ```text
-Kellotus is a gym interval timer. You set how long a set lasts and how long to rest, press play, and the two take turns until you stop. A sound of your choice ends each one, also with the screen off.
+Sofabell is a gym interval timer. You set how long a set lasts and how long to rest, press play, and the two take turns until you stop. A sound of your choice ends each one, also with the screen off.
 
 I wrote it because I wanted a timer for the gym with only two times to set, big digits and sounds that are easy to tell apart. The screens have no text, only icons and numbers. While it runs, a card with the time and buttons shows up over other apps, and on Android 16 the countdown stays in the status bar.
 

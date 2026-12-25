@@ -15,11 +15,11 @@ val variant = providers.gradleProperty("variant").getOrElse("android-13")
 require(variant in listOf("android-13", "android-11")) { "Unknown variant: $variant" }
 
 android {
-  namespace = "fi.nikosavola.kellotus"
+  namespace = "fi.nikosavola.sofabell"
   compileSdk { version = release(37) { minorApiLevel = 2 } }
 
   defaultConfig {
-    applicationId = "fi.nikosavola.kellotus"
+    applicationId = "fi.nikosavola.sofabell"
     minSdk = 33
     targetSdk = 37
     versionCode = 1

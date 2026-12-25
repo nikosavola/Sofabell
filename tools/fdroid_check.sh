@@ -2,7 +2,7 @@
 # Lint the F-Droid recipe and scan the last commit with F-Droid's own tools.
 set -euo pipefail
 
-app=fi.nikosavola.kellotus
+app=fi.nikosavola.sofabell
 root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

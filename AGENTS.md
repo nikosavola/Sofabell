@@ -32,7 +32,7 @@ A single-module Compose app. `README.md` says what it does, and `just` lists the
 - Orange is the set and blue is the rest, everywhere. The icon and the shape of the ring say the same without colour.
 - The wheels move in steps of 5 seconds and keep their momentum. Material's `ScrollField` does not.
 - Stop shows only while paused, in the app and in the notification, so that a stray tap can't lose the set count.
-- `KellotusApp` loads the sounds at startup. `SoundPool` plays nothing for a sound that is still loading, and only logs
+- `SofabellApp` loads the sounds at startup. `SoundPool` plays nothing for a sound that is still loading, and only logs
   `not READY`.
 - A change to a screen needs a look at the frames from `just sweep`. The tap budgets in `JourneyTest` only go up on
   purpose.
@@ -42,22 +42,22 @@ A single-module Compose app. `README.md` says what it does, and `just` lists the
 - Keep `versionCode` and `versionName` literal in `app/build.gradle.kts`, because F-Droid reads them as text. A version
   also changes the recipe in `metadata/` and needs a changelog in `fastlane/`. `tools/check_versions.py` compares them.
 - A new permission or data leaving the phone changes `docs/PLAY_STORE.md`, the store description and the privacy policy,
-  which is `Kellotus/privacy.html` in the nikosavola.github.io repository, next to `terms.html`.
+  which is `Sofabell/privacy.html` in the nikosavola.github.io repository, next to `terms.html`.
 - Dependencies come from Google's Maven repository and Maven Central, and are free software. F-Droid takes nothing else.
 
 ## Checks on a device
 
 The JVM tests don't cover sounds, notifications or the screen being off. For background sound, run
 `adb shell cmd audio set-enable-hardening throw`, start the timer, leave the app, and look for the app's `CONTROL_AUDIO`
-entry in `adb shell cmd appops get fi.nikosavola.kellotus`. A `rejectTime` there means the sound was muted.
+entry in `adb shell cmd appops get fi.nikosavola.sofabell`. A `rejectTime` there means the sound was muted.
 
 `TimerFunctionsCallTest` calls the app functions through Android, from version 16 on. adb can only reach them on
 Android 17. List them with
-`adb shell cmd app_function list-app-functions --package fi.nikosavola.kellotus`, and call one with:
+`adb shell cmd app_function list-app-functions --package fi.nikosavola.sofabell`, and call one with:
 
 ```sh
-adb shell "cmd app_function execute-app-function --package fi.nikosavola.kellotus --brief-yaml \
-    --function 'fi.nikosavola.kellotus.assistant.TimerFunctions#startTimer' --parameters '{\"setSeconds\":30}'"
+adb shell "cmd app_function execute-app-function --package fi.nikosavola.sofabell --brief-yaml \
+    --function 'fi.nikosavola.sofabell.assistant.TimerFunctions#startTimer' --parameters '{\"setSeconds\":30}'"
 ```
 
 `--pending-intent-path property/androidAppfunctionsReturnValue.property/openTimer` also opens the app, as an assistant
