@@ -10,12 +10,24 @@ android {
   compileSdk { version = release(37) { minorApiLevel = 2 } }
 
   defaultConfig {
-    // Play wants the watch app under the same id as the phone app, with version codes of its own.
-    applicationId = "fi.nikosavola.sofabell"
     minSdk = 30
     targetSdk = 37
     versionCode = 1001
     versionName = "0.1.0"
+  }
+
+  flavorDimensions += "listing"
+  productFlavors {
+    // Play wants the watch app under the same id as the phone app, with version codes of its own.
+    create("play") {
+      dimension = "listing"
+      applicationId = "fi.nikosavola.sofabell"
+    }
+    // F-Droid has one app per id. Its listing is in src/watch/fastlane.
+    create("watch") {
+      dimension = "listing"
+      applicationId = "fi.nikosavola.sofabell.wear"
+    }
   }
 
   androidResources { localeFilters += "en" }

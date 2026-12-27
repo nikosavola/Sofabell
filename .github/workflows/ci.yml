@@ -32,15 +32,16 @@ jobs:
       - name: Lint, Test and Build
         # The release build has no key here. It is built to run R8 over the app.
         run: >-
-          ./gradlew --no-daemon --continue ktfmtCheck ktlintCheck detekt lintDebug testDebugUnitTest
-          :app:assembleRelease :wear:assembleRelease
+          ./gradlew --no-daemon --continue ktfmtCheck ktlintCheck detekt :app:lintPhoneDebug :core:lintDebug
+          :wear:lintWatchDebug :app:testPhoneDebugUnitTest :core:testDebugUnitTest :wear:testWatchDebugUnitTest
+          :app:assemblePhoneRelease :wear:assembleWatchRelease
       # The same commit gives the same hash on every machine, which F-Droid depends on.
       - name: Print Release Hashes
-        run: sha256sum ./*/build/outputs/apk/release/*-release-unsigned.apk
+        run: sha256sum ./*/build/outputs/apk/*/release/*-release-unsigned.apk
       - name: Lint, Test and Build for Android 11
         run: >-
-          ./gradlew --no-daemon --continue -Pvariant=android-11 :app:lintDebug :app:testDebugUnitTest
-          :app:assembleRelease
+          ./gradlew --no-daemon --continue -Pvariant=android-11 :app:lintPhoneDebug :app:testPhoneDebugUnitTest
+          :app:assemblePhoneRelease
       - name: Upload Reports and Frames
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -51,7 +52,7 @@ jobs:
             */build/screen-sweep/
             app/build/journeys/
   fdroid:
-    name: F-Droid recipe
+    name: F-Droid recipes
     runs-on: ubuntu-latest
     # The tools and categories of F-Droid change without a change in this repository.
     continue-on-error: true
@@ -64,5 +65,5 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
-      - name: Lint the Recipe and Scan the Source
+      - name: Lint the Recipes and Scan the Source
         run: tools/fdroid_check.sh

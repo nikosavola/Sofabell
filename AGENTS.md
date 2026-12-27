@@ -53,10 +53,14 @@ other. The library for that is Google's and not free software.
   `SDK_INT`. Lint only finds a missing guard in the `android-11` variant, which `just verify` and CI also check.
 
 - Keep `versionCode` and `versionName` literal in `app/build.gradle.kts`, because F-Droid reads them as text. A version
-  also changes the recipe in `metadata/` and needs a changelog in `fastlane/`. `tools/check_versions.py` compares them.
+  also changes the recipe in `metadata/` and needs a changelog in each listing. `tools/check_versions.py` compares them.
 - A new permission or data leaving the phone changes `docs/PLAY_STORE.md`, the store description and the privacy policy,
   which is `Sofabell/privacy.html` in the nikosavola.github.io repository, next to `terms.html`.
 - The watch app has the version name of the phone app, and its version code plus 1000.
+- The watch app has two flavors. `play` has the id of the phone app, as Google wants, and `watch` has an id of its own
+  for GitHub and F-Droid. Don't write either id into code or the manifest.
+- F-Droid reads a `fastlane/` folder in the root for every app of the repository. So the listings are in `src/phone` and
+  `src/watch`, named after the flavors in the recipes.
 - Keep the watch app black. While the screen is dimmed it has thin outlines, nothing to press and one frame a second.
   Google advises against seconds there because they can go stale, but Niko wants them. The wake lock of the service keeps
   them right.

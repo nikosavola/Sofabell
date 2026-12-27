@@ -1,0 +1,25 @@
+This is the watch app of Sofabell. It needs a watch with Wear OS 3 or newer and does nothing useful on a phone. The phone app is listed as Sofabell: Gym Interval Timer.
+
+Set how long you lift and how long you rest, press play, and the two timers take turns until you stop. Each one ends with a vibration of its own, so you know which it was without looking.
+
+THE TIMERS
+
+- A set and a rest of any length from 5 seconds to 59 minutes 55 seconds, in steps of 5 seconds.
+- Six vibrations, drawn as their rhythm. Each can be felt when you pick it, and vibration and sound can be turned off.
+- Orange is the set and blue is the rest. The colour of the new timer fills the screen for a moment at every change.
+- Five seconds to get ready before the first set, and three ticks before every set.
+- The app counts your sets. Skip ends a set early, and pause waits as long as you like.
+
+WITH THE SCREEN DIMMED OR IN ANOTHER APP
+
+- The timer keeps going, and stays one tap away on the watch face.
+- The dimmed screen goes on counting. A switch leaves only the minutes there, to save the battery.
+
+It works without a phone, and doesn't talk to the phone app.
+
+PRIVACY
+
+- No account, no ads and no tracking. The app has no internet permission.
+- It only keeps your settings on the watch.
+
+Sofabell is open source under the Apache 2.0 licence. It is a timer, not a medical device.

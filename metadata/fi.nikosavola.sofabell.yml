@@ -21,7 +21,7 @@ Builds:
     commit: __COMMIT__
     subdir: app
     gradle:
-      - yes
+      - phone
 
 AllowedAPKSigningKeys: 5e6ea003683f05c3f390dcce389487335de52b1368525398c1cf9032607a3700
 

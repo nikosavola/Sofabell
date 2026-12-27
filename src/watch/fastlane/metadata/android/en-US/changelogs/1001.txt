@@ -1,0 +1,1 @@
+First release: a set timer and a rest timer that take turns, with a vibration of their own each.

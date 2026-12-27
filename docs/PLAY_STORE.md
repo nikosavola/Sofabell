@@ -20,7 +20,7 @@ The order Play Console asks for things, with the answers for this app. The rules
 
 ## Store listing
 
-Everything is in `fastlane/metadata/android/en-US/`, which F-Droid reads too.
+Everything is in `src/phone/fastlane/metadata/android/en-US/`, which F-Droid reads too.
 
 | Field | File | Limit |
 | --- | --- | --- |
@@ -135,7 +135,7 @@ Gemini only calls the functions of apps in its developer preview. Once the app e
 
 | Field | Value |
 | --- | --- |
-| Icon | `fastlane/metadata/android/en-US/images/icon.png` |
+| Icon | `src/phone/fastlane/metadata/android/en-US/images/icon.png` |
 | Description | Starts and controls a gym timer in which a set and a rest take turns. |
 | Capability | Start a set and rest timer with the lengths you want |
 | Capability | Pause, resume, skip or stop the timer |
@@ -155,7 +155,7 @@ released alone, so the watch app can follow later.
 1. Finish the phone listing first. Every form in [App content](#app-content) counts for both.
 2. Try the release build on a real watch. The emulator says nothing about how strong the vibration feels, or the battery.
 3. Test and release > Advanced settings > Form factors: add Wear OS.
-4. Upload `design/wear-screenshots/` as the Wear OS screenshots, and add the paragraph below to the full description.
+4. Upload `src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/` as the Wear OS screenshots, and add the paragraph below to the full description.
    Google's quality guidelines no longer ask for it, but the publishing guide still has a listing without the words
    "Wear OS" as a common reason for a rejection.
 5. Choose the Wear OS track in the menu at the top of the testing or production page, and upload the bundle from
@@ -172,8 +172,8 @@ ON YOUR WATCH
 - The timer stays one tap away on the watch face.
 ```
 
-The paragraph and the screenshots stay out of `fastlane/`, because F-Droid shows that text too and only has the phone
-app.
+The paragraph stays out of `src/phone/fastlane/`, because F-Droid shows that text too and has the watch app under an id
+of its own.
 
 | Requirement | State |
 | --- | --- |

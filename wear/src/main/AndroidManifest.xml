@@ -24,7 +24,7 @@
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
-            android:taskAffinity="fi.nikosavola.sofabell.main"
+            android:taskAffinity="${applicationId}.main"
             android:theme="@style/Theme.Sofabell.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

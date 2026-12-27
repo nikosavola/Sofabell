@@ -5,7 +5,7 @@ until you stop. A sound of your choice ends each one, so you can leave the phone
 
 | Set | Setup | Rest | Over other apps | Notification | Sounds |
 | --- | --- | --- | --- | --- | --- |
-| ![](fastlane/metadata/android/en-US/images/phoneScreenshots/1.png) | ![](fastlane/metadata/android/en-US/images/phoneScreenshots/2.png) | ![](fastlane/metadata/android/en-US/images/phoneScreenshots/3.png) | ![](fastlane/metadata/android/en-US/images/phoneScreenshots/4.png) | ![](fastlane/metadata/android/en-US/images/phoneScreenshots/5.png) | ![](fastlane/metadata/android/en-US/images/phoneScreenshots/6.png) |
+| ![](src/phone/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png) | ![](src/phone/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png) | ![](src/phone/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png) | ![](src/phone/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png) | ![](src/phone/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png) | ![](src/phone/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png) |
 
 - Both times go from 5 seconds to 59:55, and are remembered with their sounds.
 - The sound plays over your music, which gets quieter for a moment. The phone also vibrates.
@@ -34,7 +34,7 @@ on a watch with `just install-wear SERIAL`.
 
 | Set | Setup | Rest | Get ready | Vibration |
 | --- | --- | --- | --- | --- |
-| ![](design/wear-screenshots/1.png) | ![](design/wear-screenshots/2.png) | ![](design/wear-screenshots/3.png) | ![](design/wear-screenshots/4.png) | ![](design/wear-screenshots/5.png) |
+| ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/1.png) | ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/2.png) | ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/3.png) | ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/4.png) | ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/5.png) |
 
 ## Development
 

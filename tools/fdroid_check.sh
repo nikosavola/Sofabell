@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Lint the F-Droid recipe and scan the last commit with F-Droid's own tools.
+# Lint the F-Droid recipes and scan the last commit with F-Droid's own tools.
 set -euo pipefail
 
-app=fi.nikosavola.sofabell
+apps=(fi.nikosavola.sofabell fi.nikosavola.sofabell.wear)
 root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -15,15 +15,19 @@ git clone --quiet --depth 1 --filter=blob:none --sparse https://gitlab.com/fdroi
 git -C "$work/fdroiddata" sparse-checkout set config
 mkdir -p "$work/check/metadata"
 cp -R "$work/fdroiddata/config" "$work/check/config"
-sed -e '/^#/d' -e "s|__COMMIT__|$(git -C "$root" rev-parse HEAD)|" "$root/metadata/$app.yml" \
-    > "$work/check/metadata/$app.yml"
+for app in "${apps[@]}"; do
+    sed -e '/^#/d' -e "s|__COMMIT__|$(git -C "$root" rev-parse HEAD)|" "$root/metadata/$app.yml" \
+        > "$work/check/metadata/$app.yml"
+done
 
 cd "$work/check"
-fdroid lint --format "$app"
+fdroid lint --format "${apps[@]}"
 
-sed -i.bak "s|^Repo: .*|Repo: $root|" "metadata/$app.yml" && rm "metadata/$app.yml.bak"
+for app in "${apps[@]}"; do
+    sed -i.bak "s|^Repo: .*|Repo: $root|" "metadata/$app.yml" && rm "metadata/$app.yml.bak"
+done
 # The scanner exits with 0 whatever it finds.
-fdroid scanner --json "$app" > scan.json 2> scan.log || true
+fdroid scanner --json "${apps[@]}" > scan.json 2> scan.log || true
 cat scan.log
 python3 - <<'PY'
 import json
@@ -42,4 +46,4 @@ found = [
 ]
 sys.exit("\n".join(found) or 0)
 PY
-echo "The recipe and the source are fine"
+echo "The recipes and the source are fine"
