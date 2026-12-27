@@ -1,0 +1,1 @@
+A tile next to the watch face starts, shows and controls the timer. Starting the timer no longer closes the app on Wear OS 3.

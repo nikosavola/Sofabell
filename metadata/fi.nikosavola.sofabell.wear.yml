@@ -16,8 +16,8 @@ Repo: https://github.com/nikosavola/Sofabell
 Binaries: https://github.com/nikosavola/Sofabell/releases/download/v%v/Sofabell-wear-v%v.apk
 
 Builds:
-  - versionName: 0.1.0
-    versionCode: 1001
+  - versionName: 0.2.0
+    versionCode: 1002
     commit: __COMMIT__
     subdir: wear
     gradle:
@@ -28,5 +28,5 @@ AllowedAPKSigningKeys: 5e6ea003683f05c3f390dcce389487335de52b1368525398c1cf90326
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 UpdateCheckData: wear/build.gradle.kts|versionCode = (\d+)|.|versionName = "(.+)"
-CurrentVersion: 0.1.0
-CurrentVersionCode: 1001
+CurrentVersion: 0.2.0
+CurrentVersionCode: 1002
