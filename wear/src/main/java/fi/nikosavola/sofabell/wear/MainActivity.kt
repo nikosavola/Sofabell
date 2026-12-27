@@ -20,6 +20,15 @@ import fi.nikosavola.sofabell.wear.ui.WatchActions
 import fi.nikosavola.sofabell.wear.ui.WatchScreen
 import fi.nikosavola.sofabell.wear.ui.WatchTheme
 
+/** The library for it is part of the watch, and Wear OS 3 doesn't have it. */
+private val hasAmbientMode =
+  try {
+    Class.forName("com.google.wear.services.ambient.AmbientManager")
+    true
+  } catch (_: ClassNotFoundException) {
+    false
+  }
+
 class MainActivity : ComponentActivity() {
   private val app by lazy { application as WearApp }
 
@@ -60,7 +69,7 @@ class MainActivity : ComponentActivity() {
       val plan by app.planStore.plan.collectAsStateWithLifecycle()
       val session by app.timer.session.collectAsStateWithLifecycle()
       // Only the running timer has a dimmed look of its own. The rest is up to the system.
-      val ambient = session?.let { rememberAmbientModeManager() }
+      val ambient = if (session != null && hasAmbientMode) rememberAmbientModeManager() else null
       CompositionLocalProvider(LocalAmbientModeManager provides ambient) {
         WatchTheme { WatchScreen(plan, session, app.timer.now, actions) }
       }
