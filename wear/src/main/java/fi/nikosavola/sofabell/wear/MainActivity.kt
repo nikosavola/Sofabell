@@ -14,11 +14,19 @@ import androidx.compose.runtime.getValue
 import androidx.core.app.PendingIntentCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withResumed
 import androidx.wear.compose.foundation.LocalAmbientModeManager
 import androidx.wear.compose.foundation.rememberAmbientModeManager
 import fi.nikosavola.sofabell.wear.ui.WatchActions
 import fi.nikosavola.sofabell.wear.ui.WatchScreen
 import fi.nikosavola.sofabell.wear.ui.WatchTheme
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+
+/** Starts the timer with the saved times, for the tile. */
+const val EXTRA_START: String = "start"
 
 /** The library for it is part of the watch, and Wear OS 3 doesn't have it. */
 private val hasAmbientMode =
@@ -73,6 +81,23 @@ class MainActivity : ComponentActivity() {
       CompositionLocalProvider(LocalAmbientModeManager provides ambient) {
         WatchTheme { WatchScreen(plan, session, app.timer.now, actions) }
       }
+    }
+    // Android repeats the intent of a tap from long ago when the app is opened from the recent
+    // ones.
+    val isOld = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+    if (savedInstanceState == null && !isOld) startFrom(intent)
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    startFrom(intent)
+  }
+
+  private fun startFrom(intent: Intent) {
+    if (!intent.getBooleanExtra(EXTRA_START, false)) return
+    lifecycleScope.launch {
+      app.planStore.plan.filterNotNull().first()
+      withResumed { if (app.timer.session.value == null) askAndStart() }
     }
   }
 

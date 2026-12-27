@@ -12,6 +12,7 @@ THE TIMERS
 
 WITH THE SCREEN DIMMED OR IN ANOTHER APP
 
+- A tile next to the watch face starts the timer with one tap, and then shows and controls it.
 - The timer keeps going, and stays one tap away on the watch face.
 - The dimmed screen goes on counting. A switch leaves only the minutes there, to save the battery.
 

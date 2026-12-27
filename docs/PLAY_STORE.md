@@ -169,6 +169,7 @@ ON YOUR WATCH
 
 - Sofabell also runs on Wear OS, with no phone needed.
 - Pick one vibration for the end of a set and another for the end of a rest, and feel which one it is without looking.
+- Start and control the timer from a tile next to the watch face.
 - The timer stays one tap away on the watch face.
 ```
 
@@ -183,6 +184,7 @@ of its own.
 | Works without a phone | `com.google.android.wearable.standalone` is true |
 | Black background, 48 dp icon on the splash screen | Yes |
 | Ongoing activity on the watch face | Yes, if notifications are allowed |
+| Tile | Starts, shows and controls the timer. The two last screenshots have it |
 | Swipe right closes the screen | Yes, and the timer goes on |
 | Always-on display | Thin outlines on black with the time, updated once a second. Google advises against seconds there, so if the review objects, make the minutes the default (`showsDimmedTime`) |
 | Small round screens and large text | Checked at 192 and 227 dp by `WatchSweepTest` |

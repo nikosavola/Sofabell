@@ -20,8 +20,8 @@ In `app`:
 - `timer/TimerNotifications.kt` has the two looks of the notification. `TimerCard.kt` is the one that pops up.
 - `ui/` has the two screens.
 
-In `wear`, `OngoingTimer.kt` puts the timer on the watch face and `ui/` has the screens. The two apps never talk to each
-other. The library for that is Google's and not free software.
+In `wear`, `OngoingTimer.kt` puts the timer on the watch face, `tile/` has the tile and `ui/` the screens. The two apps
+never talk to each other. The library for that is Google's and not free software.
 
 ## Rules
 
@@ -64,6 +64,9 @@ other. The library for that is Google's and not free software.
 - Keep the watch app black. While the screen is dimmed it has thin outlines, nothing to press and one frame a second.
   Google advises against seconds there because they can go stale, but Niko wants them. The wake lock of the service keeps
   them right.
+- The tile gets the whole session as formulas in `tile/LiveSession.kt`, which the watch works out every second. So nothing
+  has to update it when a set or a rest ends. It starts the timer through `MainActivity`, because a tile may not start
+  the service.
 - Leave the progress ring of the Wear library alone. It animates to each new value, so a value that changes every frame
   never moves it.
 - Dependencies are free software from Google's Maven repository and Maven Central, and build plugins may also come from

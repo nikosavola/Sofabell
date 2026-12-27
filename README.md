@@ -29,12 +29,13 @@ on a watch with `just install-wear SERIAL`.
   each can be felt when picked. Vibration and sound can also be turned off.
 - The colour of the new timer fills the screen for a moment at every change.
 - It has the same app functions as the phone app. No assistant on a watch is known to use them yet.
+- A tile next to the watch face starts the timer with one tap, and then shows and controls it.
 - The timer stays one tap away on the watch face, and the time goes on counting while the screen is dimmed. A switch at
   the end of the vibrations leaves only the minutes there, to save the battery.
 
-| Set | Setup | Rest | Get ready | Vibration |
-| --- | --- | --- | --- | --- |
-| ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/1.png) | ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/2.png) | ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/3.png) | ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/4.png) | ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/5.png) |
+| Set | Setup | Rest | Get ready | Vibration | Tile | Tile with the timer |
+| --- | --- | --- | --- | --- | --- | --- |
+| ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/1.png) | ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/2.png) | ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/3.png) | ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/4.png) | ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/5.png) | ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/6.png) | ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/7.png) |
 
 ## Development
 

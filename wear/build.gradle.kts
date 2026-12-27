@@ -83,6 +83,10 @@ dependencies {
   implementation(libs.wear.compose.material3)
   implementation(libs.wear.compose.navigation)
   implementation(libs.wear.ongoing)
+  implementation(libs.wear.protolayout)
+  implementation(libs.wear.protolayout.expression)
+  implementation(libs.wear.protolayout.material3)
+  implementation(libs.wear.tiles)
 
   testImplementation(platform(libs.compose.bom))
   testImplementation(libs.androidx.appfunctions)
@@ -90,6 +94,10 @@ dependencies {
   testImplementation(libs.compose.ui.test.junit4)
   testImplementation(libs.junit)
   testImplementation(libs.robolectric)
+  testImplementation(libs.wear.protolayout.expression.pipeline)
+  testImplementation(libs.wear.protolayout.proto)
+  testImplementation(libs.wear.protolayout.protobuf)
+  testImplementation(libs.wear.tiles.testing)
   debugImplementation(platform(libs.compose.bom))
   debugImplementation(libs.compose.ui.test.manifest)
 }
