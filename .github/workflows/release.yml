@@ -73,6 +73,13 @@ jobs:
           for apk in release/*.apk; do
             "$apksigner" verify --print-certs "$apk" | grep "$key"
           done
+      - name: Keep Rehearsed Files
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: release/
+          retention-days: 7
       - name: Publish
         if: github.event_name == 'push'
         env:
