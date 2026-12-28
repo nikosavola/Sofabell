@@ -44,8 +44,11 @@ them. Creating the app in Play Console registers the package name with Google's 
 5. Commit, tag the commit `vX.Y.Z` and push both.
 
 `.github/workflows/release.yml` checks that the versions match, builds from the tag and makes a GitHub release with
-the signed APK, the bundle for Play and the R8 mapping of the phone app and the watch app. Upload the bundles to Play by
-hand, each to its own track.
+the signed APK, the bundle for Play and the R8 mapping of the phone app and the watch app, and the APK for Android 11.
+Upload the bundles to Play by hand, each to its own track.
+
+`gh workflow run release.yml -f tag=vX.Y.Z` does the same for an existing tag without publishing, and prints the hashes
+of the files.
 
 ## Secrets of the workflow
 

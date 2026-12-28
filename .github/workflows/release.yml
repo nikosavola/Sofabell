@@ -3,6 +3,12 @@ on:
   push:
     tags:
       - 'v*'
+  # Builds and checks everything, and publishes nothing.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to build
+        required: true
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   # A cancelled run could leave half a release behind.
@@ -12,7 +18,9 @@ jobs:
   release:
     name: Build, sign and publish
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
     permissions:
       contents: write # creates the GitHub release
     steps:
@@ -20,8 +28,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
       - name: Check Versions
-        run: python3 tools/check_versions.py "$GITHUB_REF_NAME"
+        run: python3 tools/check_versions.py "$TAG"
       # No Gradle cache, which another branch could have written to.
       - name: Set up Java JDK 21
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -42,18 +51,20 @@ jobs:
           ./gradlew --no-daemon :app:testPhoneDebugUnitTest :core:testDebugUnitTest \
             :wear:testWatchDebugUnitTest :app:assemblePhoneRelease :app:bundlePhoneRelease \
             :wear:assembleWatchRelease :wear:bundlePlayRelease
-          rm kellotus-release.jks keystore.properties
-      - name: Collect Files
-        run: |
           mkdir release
           collect() {
-            cp "$1/build/outputs/apk/$2/release/$1-$2-release.apk" "release/$4-$GITHUB_REF_NAME.apk"
-            cp "$1/build/outputs/bundle/$3Release/$1-$3-release.aab" "release/$4-$GITHUB_REF_NAME.aab"
-            cp "$1/build/outputs/mapping/$3Release/mapping.txt" "release/$4-$GITHUB_REF_NAME-mapping.txt"
+            cp "$1/build/outputs/apk/$2/release/$1-$2-release.apk" "release/$4-$TAG.apk"
+            cp "$1/build/outputs/bundle/$3Release/$1-$3-release.aab" "release/$4-$TAG.aab"
+            cp "$1/build/outputs/mapping/$3Release/mapping.txt" "release/$4-$TAG-mapping.txt"
           }
           collect app phone phone Sofabell
           # The bundle for Play has the id of the phone app, the APK has an id of its own.
           collect wear watch play Sofabell-wear
+          # Writes to the same path as the APK above.
+          ./gradlew --no-daemon -Pvariant=android-11 :app:assemblePhoneRelease
+          cp app/build/outputs/apk/phone/release/app-phone-release.apk "release/Sofabell-$TAG-android11.apk"
+          rm kellotus-release.jks keystore.properties
+          sha256sum release/*
       - name: Check Certificate
         # F-Droid only takes an APK signed with the key in the recipe.
         run: |
@@ -63,9 +74,10 @@ jobs:
             "$apksigner" verify --print-certs "$apk" | grep "$key"
           done
       - name: Publish
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           code=$(sed -n 's/^CurrentVersionCode: //p' metadata/fi.nikosavola.sofabell.yml)
-          gh release create "$GITHUB_REF_NAME" release/* --verify-tag --title "Sofabell $GITHUB_REF_NAME" \
+          gh release create "$TAG" release/* --verify-tag --title "Sofabell $TAG" \
             --notes-file "src/phone/fastlane/metadata/android/en-US/changelogs/$code.txt"
