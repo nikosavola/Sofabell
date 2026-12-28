@@ -38,6 +38,9 @@ never talk to each other. The library for that is Google's and not free software
   icons and digits. Every control still needs a content description.
 - Android drops the countdown in the status bar for a notification with its own layout or a coloured background. So the
   card is only up for a few seconds, and a plain Live Update takes its place.
+- While the app is open the notification is on a channel of low importance. A Samsung phone with brief pop-ups showed it
+  over the app although it was silent. Outside the app it stays on the timer channel, also when it isn't popping up,
+  because Android can leave silent channels off the lock screen.
 - A button in the notification must not move or remove what is under the finger. A silent update removes a card that has
   popped up.
 - The time to get ready is the rest of set 0, so pause, skip and the sound at its end work as in any rest. What the

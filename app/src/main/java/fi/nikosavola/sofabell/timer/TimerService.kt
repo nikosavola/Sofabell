@@ -22,7 +22,7 @@ private const val BAR_STEPS = 60
 /** Shows the running timer in the notifications, and at the top of the screen over other apps. */
 class TimerService : SessionService() {
   private val app by lazy { application as SofabellApp }
-  private val notifications by lazy { TimerNotifications(this) }
+  private val notifications by lazy { TimerNotifications(this, app.isVisible::value) }
   private val power by lazy { checkNotNull(getSystemService<PowerManager>()) }
   private val keyguard by lazy { checkNotNull(getSystemService<KeyguardManager>()) }
   private var showing: Job? = null

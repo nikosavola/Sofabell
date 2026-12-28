@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Only read by TalkBack, like the ones in core. -->
+<!-- Only read by TalkBack, plus the name that Android itself shows, like the ones in core. -->
 <resources>
+    <string name="channel_timer_quiet">Timer while the app is open</string>
     <string name="get_ready_first">5 seconds to get ready</string>
     <string name="work_sound">Sound after set: %1$s</string>
     <string name="rest_sound">Sound after rest: %1$s</string>

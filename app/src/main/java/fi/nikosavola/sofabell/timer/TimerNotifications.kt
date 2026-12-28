@@ -8,6 +8,7 @@ import android.content.Context
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.text.format.DateUtils
+import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat.Action
 import androidx.core.app.NotificationCompat.ProgressStyle
@@ -21,6 +22,8 @@ import fi.nikosavola.sofabell.ui.screenColors
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
+internal const val QUIET_CHANNEL_ID = "timer_quiet"
+
 /** The system rounds its countdowns down. With this they show the same second as the app. */
 internal val ROUND_UP = 999.milliseconds
 
@@ -33,7 +36,10 @@ internal fun countdownText(remaining: Duration): String =
  * other apps. The Live Update has the countdown in the status bar, which Android only gives to its
  * own plain layouts.
  */
-class TimerNotifications(private val context: Context) {
+class TimerNotifications(
+  private val context: Context,
+  private val isAppVisible: () -> Boolean,
+) {
   private val manager = NotificationManagerCompat.from(context)
 
   val hasLiveUpdates: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA
@@ -44,12 +50,21 @@ class TimerNotifications(private val context: Context) {
 
   init {
     // High importance is what lets it pop up at the top of the screen. The cues are the sound.
-    val channel =
-      NotificationChannel(
-        TIMER_CHANNEL_ID,
-        context.getString(CoreR.string.channel_timer),
-        NotificationManager.IMPORTANCE_HIGH,
-      )
+    createChannel(
+      TIMER_CHANNEL_ID,
+      CoreR.string.channel_timer,
+      NotificationManager.IMPORTANCE_HIGH,
+    )
+    // On a Samsung phone a silent notification in the channel above still popped up over the app.
+    createChannel(
+      QUIET_CHANNEL_ID,
+      R.string.channel_timer_quiet,
+      NotificationManager.IMPORTANCE_LOW,
+    )
+  }
+
+  private fun createChannel(id: String, @StringRes name: Int, importance: Int) {
+    val channel = NotificationChannel(id, context.getString(name), importance)
     channel.setSound(null, null)
     channel.enableVibration(false)
     channel.setShowBadge(false)
@@ -119,6 +134,15 @@ class TimerNotifications(private val context: Context) {
 
   private fun base(session: Session?, moment: Moment?) =
     timerNotification(context, session, moment, MainActivity.pendingIntent(context))
+      .setChannelId(
+        if (isAppVisible() && !isAnyChannelOff()) QUIET_CHANNEL_ID else TIMER_CHANNEL_ID,
+      )
+
+  /** Android drops updates in a channel that is off, and the last one in the other would stay. */
+  private fun isAnyChannelOff() =
+    listOf(TIMER_CHANNEL_ID, QUIET_CHANNEL_ID).any {
+      manager.getNotificationChannel(it)?.importance == NotificationManager.IMPORTANCE_NONE
+    }
 
   /** The set and the rest after it as one bar, with the [badge] moving along. */
   private fun progress(plan: Plan, moment: Moment, badge: Int): ProgressStyle {
