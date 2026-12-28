@@ -51,7 +51,7 @@ android {
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-      // Unsigned without a key, which is what F-Droid builds and compares.
+      // Unsigned without a key. F-Droid builds it like that and signs it.
       signingConfigs.findByName("upload")?.let { signingConfig = it }
     }
   }

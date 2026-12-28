@@ -8,7 +8,6 @@ F-Droid builds the apps from the tagged source with the recipes in `metadata/`. 
 | Id | `fi.nikosavola.sofabell` | `fi.nikosavola.sofabell.wear` |
 | Module and flavor | `app`, `phone` | `wear`, `watch` |
 | Listing | `src/phone/fastlane/` | `src/watch/fastlane/` |
-| Signed APK in the release | `Sofabell-vX.Y.Z.apk` | `Sofabell-wear-vX.Y.Z.apk` |
 
 F-Droid has one listing per id. On Google Play both have the id of the phone app. With that one here, the website would
 offer the watch APK to phones, because its version code is higher.
@@ -26,16 +25,15 @@ offer the watch APK to phones, because its version code is higher.
 | No tracking, ads or other anti-features | None |
 | Release tags and literal version numbers | `vX.Y.Z`, and both numbers in the build file of each app |
 | Texts, images and changelog in the repository | In `src/phone/` and `src/watch/` |
-| Reproducible build | `Binaries` and `AllowedAPKSigningKeys` in the recipe |
+| Reproducible build | Not used, F-Droid signs the apps with its own key |
 
-With a reproducible build F-Droid publishes the APK with our signature after checking that its own build is the same. It
-can't be turned on later, because the first published signature stays.
+With a reproducible build F-Droid would publish the APK with our signature, but only when its own build is the same.
+This can't be changed after the first version is published, because the first signature stays.
 
 ## Submission
 
-1. Make the repository public and check that the release of the tag has both signed APKs.
-2. Build the tag from a clean clone on another machine without the key, and compare the hash of the unsigned APK with the
-   one that CI prints for the same commit. They have to be the same.
+1. Make the repository public and push the tag.
+2. Build the tag from a clean clone on another machine without the key.
 3. Fork [fdroiddata](https://gitlab.com/fdroid/fdroiddata) and make a branch for each app, named after its id. F-Droid
    wants one merge request per app.
 4. Copy the recipe of the app to `metadata/`, without its first comment. Replace `__COMMIT__` with the full hash of the tag.

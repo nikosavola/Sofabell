@@ -3,8 +3,8 @@
 ## Release key
 
 `kellotus-release.jks` in the root of the repository signs the releases, with its passwords in `keystore.properties`.
-Git ignores both. Keep a copy of them outside this computer. Nobody can update an installed app from GitHub or F-Droid
-if the key is lost.
+Git ignores both. Keep a copy of them outside this computer. Nobody can update an app installed from GitHub if the key
+is lost.
 
 The SHA-256 fingerprint of the certificate:
 
@@ -19,12 +19,12 @@ Without `keystore.properties` a release build is unsigned.
 | Source | Signed with |
 | --- | --- |
 | GitHub release | The release key |
-| F-Droid | The release key, after F-Droid has built the same APK |
+| F-Droid | F-Droid's key |
 | Google Play | Google's key. The release key is only the upload key |
 
 Google makes its key when the app is created and keeps it, so there is no second key to look after, and Google can
-replace a lost upload key. An app from Play and one from GitHub or F-Droid can't update each other. Changing between
-them needs an uninstall.
+replace a lost upload key. F-Droid signs its own builds, so a release doesn't depend on both APKs being the same. Apps
+from GitHub, F-Droid and Play can't update each other. Changing between them needs an uninstall.
 
 ## Developer verification
 
