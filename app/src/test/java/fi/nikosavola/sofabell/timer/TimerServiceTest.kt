@@ -90,6 +90,26 @@ class TimerServiceTest {
   }
 
   @Test
+  fun `the notification is on the quiet channel only while the app is open`() {
+    fun importance() =
+      app
+        .getSystemService<NotificationManager>()
+        ?.getNotificationChannel(shown()?.channelId)
+        ?.importance
+    start()
+    assertEquals("at the start", NotificationManager.IMPORTANCE_LOW, importance())
+    pass(45_500)
+    assertEquals("in the rest", NotificationManager.IMPORTANCE_LOW, importance())
+    leave()
+    assertEquals("on leaving", NotificationManager.IMPORTANCE_HIGH, importance())
+    pass(6_500)
+    assertEquals("later", NotificationManager.IMPORTANCE_HIGH, importance())
+    process.currentState = Lifecycle.State.RESUMED
+    pass(100)
+    assertEquals("back in the app", NotificationManager.IMPORTANCE_LOW, importance())
+  }
+
+  @Test
   fun `a button in the plain notification keeps it plain`() {
     start()
     leave()

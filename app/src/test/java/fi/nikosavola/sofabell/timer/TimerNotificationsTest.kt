@@ -1,11 +1,14 @@
 package fi.nikosavola.sofabell.timer
 
 import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Context
 import android.os.Looper
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.core.content.getSystemService
 import androidx.test.core.app.ApplicationProvider
 import fi.nikosavola.sofabell.R
 import fi.nikosavola.sofabell.SofabellApp
@@ -27,7 +30,7 @@ import org.robolectric.shadows.ShadowSystemClock
 class TimerNotificationsTest {
   private val context = ApplicationProvider.getApplicationContext<Context>()
   private val timer = (context as SofabellApp).timer
-  private val notifications = TimerNotifications(context)
+  private val notifications = TimerNotifications(context, isAppVisible = { false })
   private val session = Session(Plan.DEFAULT, startedAt = 100.seconds)
 
   private fun Notification.hasCountdown() =
@@ -51,6 +54,21 @@ class TimerNotificationsTest {
     }
     val card = notifications.card(session, 110.seconds, silent = false)
     assertFalse(card.hasPromotableCharacteristics())
+  }
+
+  @Test
+  fun `a timer channel that is off stays the only one`() = checkOnlyTimerChannel(TIMER_CHANNEL_ID)
+
+  @Test fun `a quiet channel that is off is not used`() = checkOnlyTimerChannel(QUIET_CHANNEL_ID)
+
+  private fun checkOnlyTimerChannel(off: String) {
+    val manager = checkNotNull(context.getSystemService<NotificationManager>())
+    manager.deleteNotificationChannel(off)
+    manager.createNotificationChannel(
+      NotificationChannel(off, off, NotificationManager.IMPORTANCE_NONE),
+    )
+    val inApp = TimerNotifications(context, isAppVisible = { true })
+    assertEquals(TIMER_CHANNEL_ID, inApp.ongoing(session, 110.seconds).channelId)
   }
 
   @Test
