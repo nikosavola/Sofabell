@@ -66,12 +66,13 @@ jobs:
           rm kellotus-release.jks keystore.properties
           sha256sum release/*
       - name: Check Certificate
-        # F-Droid only takes an APK signed with the key in the recipe.
+        # Android refuses an update signed with another key.
+        env:
+          CERTIFICATE: 5e6ea003683f05c3f390dcce389487335de52b1368525398c1cf9032607a3700
         run: |
           apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
-          key=$(sed -n 's/^AllowedAPKSigningKeys: //p' metadata/fi.nikosavola.sofabell.yml)
           for apk in release/*.apk; do
-            "$apksigner" verify --print-certs "$apk" | grep "$key"
+            "$apksigner" verify --print-certs "$apk" | grep "$CERTIFICATE"
           done
       - name: Keep Rehearsed Files
         if: github.event_name == 'workflow_dispatch'
