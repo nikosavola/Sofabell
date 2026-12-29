@@ -54,6 +54,10 @@ class ScreenSweepTest(
         arrayOf("split", "w411dp-h420dp-port-notnight-xhdpi", 1f),
         arrayOf("landscape", "w800dp-h360dp-land-notnight-xhdpi", 1f),
         arrayOf("tablet", "w1280dp-h800dp-land-notnight-xhdpi", 1f),
+        // The panel of Android XR as it opens, and the smallest and largest the user can make it.
+        arrayOf("xr", "w1024dp-h720dp-land-night-xhdpi", 1f),
+        arrayOf("xr-small", "w385dp-h595dp-port-night-xhdpi", 1f),
+        arrayOf("xr-large", "w2560dp-h1800dp-land-night-mdpi", 1f),
       )
   }
 
