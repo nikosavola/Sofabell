@@ -71,6 +71,8 @@ never talk to each other. The library for that is Google's and not free software
   for GitHub and F-Droid. Don't write either id into code or the manifest.
 - F-Droid reads a `fastlane/` folder in the root for every app of the repository. So the listings are in `src/phone`,
   `src/watch` and `src/tv`, named after the flavors in the recipes.
+- The phone app has two flavors with the same id. `play` is the bundle for Google Play, and `phone` is for GitHub and
+  F-Droid. What Google Play refuses goes into `src/phone` of the module.
 - The TV app has the version name of the phone app, its version code plus 2000, and the two flavors `play` and `tv`.
 - Everything in the TV app works with the arrows and OK of a remote. What has the focus swaps its colours, and starts with
   the button that is needed most.
