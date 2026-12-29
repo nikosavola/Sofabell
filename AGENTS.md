@@ -4,7 +4,7 @@
 
 ## Layout
 
-`core` has what the phone and the watch share, `app` is the phone app and `wear` the watch app. In `core`:
+`core` has what the apps share, `app` is the phone app, `wear` the watch app and `tv` the one for Android TV. In `core`:
 
 - `timer/Session.kt` works out the phase and the time left from one start time. Nothing counts ticks, so nothing drifts.
 - `timer/GymTimer.kt` holds the running session for the whole process. The screen, the service and the notification
@@ -21,7 +21,10 @@ In `app`:
 - `ui/` has the two screens. The `ui` module has what they share with other big screens: `RunScreen.kt`, which gets its
   buttons from the app, and `SofabellTheme.kt`.
 
-In `wear`, `OngoingTimer.kt` puts the timer on the watch face, `tile/` has the tile and `ui/` the screens. The two apps
+In `tv`, `MainActivity.kt` plays the sounds itself and `ui/` has the screens. There is no service, because Google wants
+media controls for sounds that go on after leaving a TV app. So leaving pauses the timer.
+
+In `wear`, `OngoingTimer.kt` puts the timer on the watch face, `tile/` has the tile and `ui/` the screens. The apps
 never talk to each other. The library for that is Google's and not free software.
 
 ## Rules
@@ -35,7 +38,7 @@ never talk to each other. The library for that is Google's and not free software
 - The KDoc in `TimerFunctions.kt` and `res/xml/app_metadata.xml` are what an assistant reads, so they describe behaviour
   and limits to a caller. Omitted parameters arrive as null, whatever default the code declares.
 - Logic that both apps need goes into `core`. `app` and `wear` hold screens and notifications.
-- No text on the screens, except for the privacy policy on the watch, which Google Play wants to see in the app. Use
+- No text on the screens, except for the privacy policy on the watch and the TV, which Google Play wants to see in the app. Use
   icons and digits. Every control still needs a content description.
 - Android drops the countdown in the status bar for a notification with its own layout or a coloured background. So the
   card is only up for a few seconds, and a plain Live Update takes its place.
@@ -68,6 +71,9 @@ never talk to each other. The library for that is Google's and not free software
   for GitHub and F-Droid. Don't write either id into code or the manifest.
 - F-Droid reads a `fastlane/` folder in the root for every app of the repository. So the listings are in `src/phone` and
   `src/watch`, named after the flavors in the recipes.
+- The TV app has the version name of the phone app, its version code plus 2000, and the two flavors `play` and `tv`.
+- Everything in the TV app works with the arrows and OK of a remote. What has the focus swaps its colours, and starts with
+  the button that is needed most.
 - Keep the watch app black. While the screen is dimmed it has thin outlines, nothing to press and one frame a second.
   Google advises against seconds there because they can go stale, but Niko wants them. The wake lock of the service keeps
   them right.

@@ -19,9 +19,9 @@ import fi.nikosavola.sofabell.timer.Phase
  * from the wallpaper, because the phase has to be readable from across the gym.
  */
 @Composable
-fun SofabellTheme(content: @Composable () -> Unit) {
+fun SofabellTheme(isDark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
   MaterialExpressiveTheme(
-    colorScheme = if (isSystemInDarkTheme()) darkScheme else lightScheme,
+    colorScheme = if (isDark) darkScheme else lightScheme,
     motionScheme = MotionScheme.expressive(),
     typography = typography,
     content = content,
@@ -58,7 +58,7 @@ fun Phase.screenColors(isPaused: Boolean): ScreenColors =
 @Composable
 @ReadOnlyComposable
 private fun phaseColors(strong: Color, onStrong: Color, container: Color, onContainer: Color) =
-  if (isSystemInDarkTheme()) {
+  if (MaterialTheme.colorScheme === darkScheme) {
     PhaseColors(
       strong,
       onStrong,

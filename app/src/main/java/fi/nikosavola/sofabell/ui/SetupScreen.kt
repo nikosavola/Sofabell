@@ -63,7 +63,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import fi.nikosavola.sofabell.R
 import fi.nikosavola.sofabell.core.R as CoreR
 import fi.nikosavola.sofabell.cue.Cue
 import fi.nikosavola.sofabell.timer.Interval
@@ -100,9 +99,9 @@ private val Phase.setupLabels: SetupLabels
   get() =
     when (this) {
       Phase.WORK ->
-        SetupLabels(CoreR.string.work_minutes, CoreR.string.work_seconds, R.string.work_sound)
+        SetupLabels(CoreR.string.work_minutes, CoreR.string.work_seconds, CoreR.string.work_sound)
       Phase.REST ->
-        SetupLabels(CoreR.string.rest_minutes, CoreR.string.rest_seconds, R.string.rest_sound)
+        SetupLabels(CoreR.string.rest_minutes, CoreR.string.rest_seconds, CoreR.string.rest_sound)
     }
 
 /** One card for each timer, and a start button. */
@@ -205,8 +204,8 @@ private fun GetReadyButton(
     modifier = modifier,
   ) {
     Icon(
-      painterResource(if (isOn) CoreR.drawable.ic_timer_5 else R.drawable.ic_timer_5_off),
-      stringResource(R.string.get_ready_first),
+      painterResource(if (isOn) CoreR.drawable.ic_timer_5 else CoreR.drawable.ic_timer_5_off),
+      stringResource(CoreR.string.get_ready_first),
       Modifier.size(40.dp),
     )
   }

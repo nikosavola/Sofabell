@@ -25,6 +25,9 @@
     <string name="rumble_heartbeat">Heartbeat</string>
     <string name="rumble_rising">Rising vibration</string>
     <string name="rumble_off">No vibration</string>
+    <string name="get_ready_first">5 seconds to get ready</string>
+    <string name="work_sound">Sound after set: %1$s</string>
+    <string name="rest_sound">Sound after rest: %1$s</string>
     <string name="start">Start</string>
     <string name="pause">Pause</string>
     <string name="resume">Resume</string>

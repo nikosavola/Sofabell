@@ -25,7 +25,7 @@ lint:
 # Run Android Lint
 [group('lint')]
 android-lint variant='android-13':
-    {{ gradle }} -Pvariant={{ trim_start_match(variant, 'variant=') }} lintPhoneDebug :wear:lintWatchDebug :core:lintDebug :ui:lintDebug
+    {{ gradle }} -Pvariant={{ trim_start_match(variant, 'variant=') }} lintPhoneDebug :wear:lintWatchDebug :core:lintDebug :tv:lintTvDebug :ui:lintDebug
 
 # Install prek hooks so format and lint run on every commit
 [group('lint')]
@@ -47,16 +47,23 @@ build variant='android-13':
 build-wear:
     {{ gradle }} :wear:assembleWatchRelease :wear:bundlePlayRelease
 
+# Build the APK of the TV app and its bundle for Play, unsigned without keystore.properties
+[group('build')]
+build-tv:
+    {{ gradle }} :tv:assembleTvRelease :tv:bundlePlayRelease
+
 # Synthesize the cue sounds again
 [group('build')]
 cues:
     uv run tools/make_cues.py
 
-# Draw the store icon and the feature graphic from their sources in design/
+# Draw the store icon, the feature graphic and the TV banner from their sources in design/
 [group('store')]
 store-art:
     rsvg-convert design/icon.svg | magick - -define png:color-type=6 {{ store_images }}/icon.png
     rsvg-convert design/feature-graphic.svg | magick - -alpha off -define png:color-type=2 {{ store_images }}/featureGraphic.png
+    rsvg-convert design/tv-banner.svg | magick - -alpha off -define png:color-type=2 tv/src/main/res/drawable-xhdpi/banner.png
+    rsvg-convert --zoom 2 design/tv-banner.svg | magick - -alpha off -define png:color-type=2 tv/src/main/res/drawable-xxxhdpi/banner.png
 
 # Lint the F-Droid recipes and scan the last commit like F-Droid does
 [group('store')]
@@ -77,16 +84,17 @@ release-secrets:
 # Run the unit and screen tests on the JVM
 [group('test')]
 test variant='android-13':
-    {{ gradle }} -Pvariant={{ trim_start_match(variant, 'variant=') }} testPhoneDebugUnitTest :wear:testWatchDebugUnitTest :core:testDebugUnitTest
+    {{ gradle }} -Pvariant={{ trim_start_match(variant, 'variant=') }} testPhoneDebugUnitTest :tv:testTvDebugUnitTest :wear:testWatchDebugUnitTest :core:testDebugUnitTest
 
 # Check every screen and task at several window and text sizes, and save frames to look at
 [group('test')]
 sweep:
     # A frame left by a screen that is gone would be mistaken for a current one.
-    rm -rf app/build/screen-sweep app/build/journeys wear/build/screen-sweep
+    rm -rf app/build/screen-sweep app/build/journeys tv/build/screen-sweep wear/build/screen-sweep
     {{ gradle }} :app:testPhoneDebugUnitTest --tests "*ScreenSweepTest" --tests "*JourneyTest"
     {{ gradle }} :wear:testWatchDebugUnitTest --tests "*WatchSweepTest"
-    @echo "Frames: app/build/screen-sweep/, app/build/journeys/ and wear/build/screen-sweep/"
+    {{ gradle }} :tv:testTvDebugUnitTest --tests "*TvScreenTest"
+    @echo "Frames: app/build/screen-sweep/, app/build/journeys/, tv/build/screen-sweep/ and wear/build/screen-sweep/"
 
 # Run Google's accessibility checks and call the app functions, on a device or emulator with Android 16 or newer
 [group('test')]
@@ -95,7 +103,7 @@ a11y serial:
 
 # Lint, test and build as in CI, except for the F-Droid recipes
 [group('test')]
-verify: lint android-lint test build build-wear (android-lint 'android-11') (test 'android-11') (build 'android-11')
+verify: lint android-lint test build build-tv build-wear (android-lint 'android-11') (test 'android-11') (build 'android-11')
 
 # List connected devices
 [group('device')]
@@ -109,6 +117,10 @@ install serial variant='android-13': (build variant) (install-built serial 'app'
 # Build and install the release APK of the watch app
 [group('device')]
 install-wear serial: build-wear (install-built serial 'wear' 'watch')
+
+# Build and install the release APK of the TV app
+[group('device')]
+install-tv serial: build-tv (install-built serial 'tv' 'tv')
 
 [private]
 install-built serial module flavor:

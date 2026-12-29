@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The apps have no text on the screens, except for the privacy policy, which Google Play wants to see in the app. -->
+<resources>
+    <string name="privacy_text">Sofabell collects no data and has no internet permission. Your settings stay on this TV and in its backup.\n\nFull privacy policy:\nnikosavola.github.io/Sofabell/privacy.html</string>
+</resources>
