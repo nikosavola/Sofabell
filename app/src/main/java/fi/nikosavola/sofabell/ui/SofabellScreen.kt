@@ -17,6 +17,7 @@ import fi.nikosavola.sofabell.timer.Phase
 import fi.nikosavola.sofabell.timer.Plan
 import fi.nikosavola.sofabell.timer.Session
 import fi.nikosavola.sofabell.timer.TimerButton
+import fi.nikosavola.sofabell.timer.buttons
 import kotlin.time.Duration
 
 private const val INITIAL_SCALE = 0.9f
@@ -51,7 +52,7 @@ fun SofabellScreen(
       contentKey = { it != null },
     ) { shown ->
       if (shown != null) {
-        RunScreen(shown, now, actions)
+        RunScreen(shown, now) { RunControls(shown.buttons, it, actions.onPress) }
       } else if (plan != null) {
         SetupScreen(plan, actions)
       }
