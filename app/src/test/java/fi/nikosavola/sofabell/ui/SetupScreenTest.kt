@@ -33,6 +33,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 private const val READABLE_CONTRAST = 4.5f
 private const val TAB_PRESSES = 9
@@ -85,6 +86,15 @@ class SetupScreenTest {
       reached,
     )
     assertEquals(controls.size, reached.size)
+  }
+
+  @Test
+  @Config(qualifiers = "w220dp-h280dp-port")
+  fun `the smallest window still has every wheel`() {
+    for (wheel in
+      listOf("Minutes of set", "Seconds of set", "Minutes of rest", "Seconds of rest")) {
+      control(wheel).assertExists()
+    }
   }
 
   @Test
