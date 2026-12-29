@@ -26,8 +26,8 @@ import kotlin.time.Duration.Companion.milliseconds
 
 private val DOUBLE_TAP = ViewConfiguration.getDoubleTapTimeout().milliseconds
 
-class MainActivity : ComponentActivity() {
-  private val app by lazy { application as SofabellApp }
+open class MainActivity : ComponentActivity() {
+  protected val app by lazy { application as SofabellApp }
 
   // The timer starts whatever the answer is. It only waits, so the question can't eat into the set.
   private val askToNotify =
@@ -52,7 +52,7 @@ class MainActivity : ComponentActivity() {
         onGetReadyChange = { isOn -> app.planStore.update { it.copy(getReady = isOn) } },
         onPreview = { app.cues.play(it) },
         onOpenPrivacy = ::openPrivacyPolicy,
-        onStart = ::askAndStart,
+        onStart = ::onStartPressed,
         onPress = {
           // Pause comes up under the finger that pressed start, and a double tap would hit it.
           if (app.timer.now() - startedAt > DOUBLE_TAP) app.timer.press(it)
@@ -71,13 +71,13 @@ class MainActivity : ComponentActivity() {
     if (app.timer.session.value != null) TimerService.start(this)
   }
 
-  private fun askAndStart() {
+  protected open fun onStartPressed() {
     if (isAsking) return
     isAsking = true
     askToNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
   }
 
-  private fun startTimer() {
+  protected fun startTimer() {
     app.timer.start(app.planStore.plan.value ?: return)
     startedAt = app.timer.now()
     TimerService.start(this)

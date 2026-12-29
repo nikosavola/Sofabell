@@ -21,6 +21,10 @@ In `app`:
 - `ui/` has the two screens. The `ui` module has what they share with other big screens: `RunScreen.kt`, which gets its
   buttons from the app, and `SofabellTheme.kt`.
 
+`src/phone` of `app` has `CarActivity.kt`, which opens the same screens in a parked car with Android Auto. It has only
+run on a second screen of an emulator. It is a plain activity, because Android Auto never shows apps made with the Car
+App Library unless they come from a store it trusts.
+
 In `tv`, `MainActivity.kt` plays the sounds itself and `ui/` has the screens. There is no service, because Google wants
 media controls for sounds that go on after leaving a TV app. So leaving pauses the timer.
 

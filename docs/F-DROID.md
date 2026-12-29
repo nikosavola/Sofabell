@@ -13,7 +13,7 @@ F-Droid has one listing per id. On Google Play all have the id of the phone app.
 offer the watch or TV APK to phones, because their version codes are higher.
 
 The TV recipe can only be submitted once a release tag has the TV app. Headsets with Android XR use the phone app, so they
-need no recipe.
+need no recipe. Neither does Android Auto, which the `phone` flavor has.
 
 The rules were checked on 24 December 2026.
 

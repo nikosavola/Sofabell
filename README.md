@@ -46,6 +46,22 @@ remote does everything, and leaving the app pauses the timer. Put it on a TV wit
 | --- | --- | --- | --- | --- |
 | ![](src/tv/fastlane/metadata/android/en-US/images/tvScreenshots/1.png) | ![](src/tv/fastlane/metadata/android/en-US/images/tvScreenshots/2.png) | ![](src/tv/fastlane/metadata/android/en-US/images/tvScreenshots/3.png) | ![](src/tv/fastlane/metadata/android/en-US/images/tvScreenshots/4.png) | ![](src/tv/fastlane/metadata/android/en-US/images/tvScreenshots/5.png) |
 
+## Android Auto
+
+The builds from GitHub and F-Droid are made to open on the screen of a parked car too, with a phone on Android 15 or
+newer. The timer pauses when the car starts to move and Android Auto closes the app. This hasn't been tried in a car yet.
+Android Auto may still hide the app, because games are the only apps for parked cars that it officially shows.
+
+The version on Google Play leaves this out. Google only accepts
+[a few kinds of apps](https://developer.android.com/training/cars#supported-app-categories) in cars, such as
+navigation, media and games, and a timer is none of them.
+
+Android Auto hides apps from other sources until you allow them:
+
+1. Open the settings of Android Auto on the phone, and tap the version at the bottom until it lists the permissions.
+2. Tap that list ten times and accept the developer mode.
+3. Open the developer settings from the menu in the corner, and turn on unknown sources.
+
 ## Development
 
 Run `just` to see all recipes. `just verify` runs the checks of CI except for the F-Droid recipe, and `just install SERIAL` puts the release build on a

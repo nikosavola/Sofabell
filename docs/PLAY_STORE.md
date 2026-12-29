@@ -247,6 +247,17 @@ ON YOUR TV
 
 Headsets get the phone app from the normal track, because it needs nothing they lack. There is nothing to upload.
 
+## Cars
+
+Neither Android Auto nor Android Automotive is possible on Google Play. An app in a car has to be in one of the
+[supported categories](https://developer.android.com/training/cars#supported-app-categories), and rule PC-1 of the
+[car quality guidelines](https://developer.android.com/docs/quality-guidelines/car-app-quality) forbids features
+outside them. A timer fits none.
+
+- The `play` flavor has no `CAR_LAUNCHER` activity. With one, the review could reject the update for phones too.
+- Don't mention Android Auto in the listing, which F-Droid shares.
+- Android Automotive only runs apps from a trusted store such as Google Play, so there is no version for it.
+
 ## Sources
 
 - [Foreground services](https://support.google.com/googleplay/android-developer/answer/13392821)

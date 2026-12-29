@@ -54,6 +54,10 @@ class ScreenSweepTest(
         arrayOf("split", "w411dp-h420dp-port-notnight-xhdpi", 1f),
         arrayOf("landscape", "w800dp-h360dp-land-notnight-xhdpi", 1f),
         arrayOf("tablet", "w1280dp-h800dp-land-notnight-xhdpi", 1f),
+        // The sizes that Android Auto wants to be tested, all dark as the screen of a car often is.
+        arrayOf("car", "w800dp-h480dp-land-night-mdpi", 1f),
+        arrayOf("car-wide", "w1920dp-h484dp-land-night-mdpi", 1f),
+        arrayOf("car-tall", "w1042dp-h1080dp-port-night-mdpi", 1f),
         // The panel of Android XR as it opens, and the smallest and largest the user can make it.
         arrayOf("xr", "w1024dp-h720dp-land-night-xhdpi", 1f),
         arrayOf("xr-small", "w385dp-h595dp-port-night-xhdpi", 1f),
