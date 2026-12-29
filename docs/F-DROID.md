@@ -3,16 +3,19 @@
 F-Droid builds the apps from the tagged source with the recipes in `metadata/`. The texts and images come from the
 `fastlane/` folder of each flavor at the tag.
 
-| | Phone | Watch |
-| --- | --- | --- |
-| Id | `fi.nikosavola.sofabell` | `fi.nikosavola.sofabell.wear` |
-| Module and flavor | `app`, `phone` | `wear`, `watch` |
-| Listing | `src/phone/fastlane/` | `src/watch/fastlane/` |
+| | Phone | Watch | TV |
+| --- | --- | --- | --- |
+| Id | `fi.nikosavola.sofabell` | `fi.nikosavola.sofabell.wear` | `fi.nikosavola.sofabell.tv` |
+| Module and flavor | `app`, `phone` | `wear`, `watch` | `tv`, `tv` |
+| Listing | `src/phone/fastlane/` | `src/watch/fastlane/` | `src/tv/fastlane/` |
 
-F-Droid has one listing per id. On Google Play both have the id of the phone app. With that one here, the website would
-offer the watch APK to phones, because its version code is higher.
+F-Droid has one listing per id. On Google Play all have the id of the phone app. With that one here, the website would
+offer the watch or TV APK to phones, because their version codes are higher.
 
- The rules were checked on 24 December 2026.
+The TV recipe can only be submitted once a release tag has the TV app. Headsets with Android XR use the phone app, so they
+need no recipe.
+
+The rules were checked on 24 December 2026.
 
 ## Requirements
 
@@ -24,7 +27,7 @@ offer the watch APK to phones, because its version code is higher.
 | Only free dependencies from known repositories | AndroidX and kotlinx from Google and Maven Central |
 | No tracking, ads or other anti-features | None |
 | Release tags and literal version numbers | `vX.Y.Z`, and both numbers in the build file of each app |
-| Texts, images and changelog in the repository | In `src/phone/` and `src/watch/` |
+| Texts, images and changelog in the repository | In `src/phone/`, `src/watch/` and `src/tv/` |
 | Reproducible build | Not used, F-Droid signs the apps with its own key |
 
 With a reproducible build F-Droid would publish the APK with our signature, but only when its own build is the same.
@@ -39,7 +42,8 @@ This can't be changed after the first version is published, because the first si
 4. Copy the recipe of the app to `metadata/`, without its first comment. Replace `__COMMIT__` with the full hash of the tag.
 5. Run `fdroid rewritemeta` and `fdroid lint` with the id.
 6. Push the branches and wait for the pipelines of the fork.
-7. Open the merge requests, titled `New app: Sofabell` and `New app: Sofabell for Wear OS`, with the default template.
+7. Open the merge requests, titled `New app: Sofabell`, `New app: Sofabell for Wear OS` and
+   `New app: Sofabell for Android TV`, with the default template.
    Say first that the author maintains other apps on F-Droid. Wristbeat was closed in November 2026 for being too new.
 
 After that every new tag is picked up by itself.
@@ -58,6 +62,12 @@ I'm the author, and I already maintain fi.nikosavola.clockifywear.fdroid and fi.
 Sofabell for Wear OS is the watch app of Sofabell, a gym interval timer. The set and the rest each end with a vibration of their own, so you know which one it was without looking. A tile next to the watch face starts and controls the timer. It needs no phone and doesn't talk to the phone app.
 
 It has an id of its own because it is a separate app for another kind of device. Under one id the website would offer the watch APK to phones.
+```
+
+```text
+Sofabell for Android TV is the TV app of Sofabell, a gym interval timer. The digits fill the screen, so you can read them from across the room, and the remote does everything. It doesn't talk to the phone app.
+
+It has an id of its own because it is a separate app for another kind of device. Under one id the website would offer the TV APK to phones.
 ```
 
 ## Local checks

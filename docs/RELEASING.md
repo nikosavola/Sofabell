@@ -38,13 +38,14 @@ them. Creating the app in Play Console registers the package name with Google's 
 ## New version
 
 1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`. F-Droid reads them as text, so keep them literal.
-2. Do the same in `wear/build.gradle.kts`, with the same name and 1000 more as the code.
-3. Write `changelogs/<versionCode>.txt` in the listings, `src/phone/` and `src/watch/fastlane/metadata/android/en-US/`.
-4. Change the versions in both recipes in `metadata/`.
+2. Do the same in `wear/build.gradle.kts` and `tv/build.gradle.kts`, with the same name and 1000 and 2000 more as the code.
+3. Write `changelogs/<versionCode>.txt` in the listings, in `fastlane/metadata/android/en-US/` of `src/phone/`,
+   `src/watch/` and `src/tv/`.
+4. Change the versions in all recipes in `metadata/`.
 5. Commit, tag the commit `vX.Y.Z` and push both.
 
 `.github/workflows/release.yml` checks that the versions match, builds from the tag and makes a GitHub release with
-the signed APK, the bundle for Play and the R8 mapping of the phone app and the watch app, and the APK for Android 11.
+the signed APK, the bundle for Play and the R8 mapping of the phone, watch and TV app, and the APK for Android 11.
 Upload the bundles to Play by hand, each to its own track.
 
 `gh workflow run release.yml -f tag=vX.Y.Z` does the same for an existing tag without publishing, and prints the hashes

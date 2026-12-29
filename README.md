@@ -37,6 +37,15 @@ on a watch with `just install-wear SERIAL`.
 | --- | --- | --- | --- | --- | --- | --- |
 | ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/1.png) | ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/2.png) | ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/3.png) | ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/4.png) | ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/5.png) | ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/6.png) | ![](src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/7.png) |
 
+## TV
+
+`tv` is a version for Android TV and Google TV with Android 11 or newer, with digits to read from across the room. The
+remote does everything, and leaving the app pauses the timer. Put it on a TV with `just install-tv SERIAL`.
+
+| Set | Setup | Rest | Changing a time | Paused |
+| --- | --- | --- | --- | --- |
+| ![](src/tv/fastlane/metadata/android/en-US/images/tvScreenshots/1.png) | ![](src/tv/fastlane/metadata/android/en-US/images/tvScreenshots/2.png) | ![](src/tv/fastlane/metadata/android/en-US/images/tvScreenshots/3.png) | ![](src/tv/fastlane/metadata/android/en-US/images/tvScreenshots/4.png) | ![](src/tv/fastlane/metadata/android/en-US/images/tvScreenshots/5.png) |
+
 ## Development
 
 Run `just` to see all recipes. `just verify` runs the checks of CI except for the F-Droid recipe, and `just install SERIAL` puts the release build on a

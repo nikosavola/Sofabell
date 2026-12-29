@@ -64,6 +64,7 @@ store-art:
     rsvg-convert design/feature-graphic.svg | magick - -alpha off -define png:color-type=2 {{ store_images }}/featureGraphic.png
     rsvg-convert design/tv-banner.svg | magick - -alpha off -define png:color-type=2 tv/src/main/res/drawable-xhdpi/banner.png
     rsvg-convert --zoom 2 design/tv-banner.svg | magick - -alpha off -define png:color-type=2 tv/src/main/res/drawable-xxxhdpi/banner.png
+    rsvg-convert --zoom 4 design/tv-banner.svg | magick - -alpha off -define png:color-type=2 src/tv/fastlane/metadata/android/en-US/images/tvBanner.png
 
 # Lint the F-Droid recipes and scan the last commit like F-Droid does
 [group('store')]

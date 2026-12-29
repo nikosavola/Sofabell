@@ -33,14 +33,14 @@ watch_name, watch_code, watch_problems = check("wear", "watch", "fi.nikosavola.s
 problems += watch_problems
 if watch_name != name:
     problems.append(f"the watch app is at {watch_name}, the phone app at {name}")
-# Play has both apps under one id, where every version code can be used once.
+# Play has all the apps under one id, where every version code can be used once.
 if watch_code != 1000 + code:
     problems.append(f"the version code of the watch app is not {1000 + code}")
-# The TV app has no recipe and no listing until its first release.
-tv = (root / "tv/build.gradle.kts").read_text()
-if find(r'versionName = "(.+)"', tv) != name:
-    problems.append(f"the TV app is not at {name}")
-if int(find(r"versionCode = (\d+)", tv)) != 2000 + code:
+tv_name, tv_code, tv_problems = check("tv", "tv", "fi.nikosavola.sofabell.tv")
+problems += tv_problems
+if tv_name != name:
+    problems.append(f"the TV app is at {tv_name}, the phone app at {name}")
+if tv_code != 2000 + code:
     problems.append(f"the version code of the TV app is not {2000 + code}")
 if len(sys.argv) > 1 and sys.argv[1] != f"v{name}":
     problems.append(f"the tag is {sys.argv[1]}, the app has v{name}")

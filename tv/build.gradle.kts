@@ -23,7 +23,7 @@ android {
       dimension = "listing"
       applicationId = "fi.nikosavola.sofabell"
     }
-    // F-Droid has one app per id. Its listing will be in src/tv/fastlane.
+    // F-Droid has one app per id. Its listing is in src/tv/fastlane.
     create("tv") {
       dimension = "listing"
       applicationId = "fi.nikosavola.sofabell.tv"
