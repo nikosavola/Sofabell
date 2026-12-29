@@ -1,14 +1,18 @@
 package fi.nikosavola.sofabell.wear
 
+import android.app.Notification
 import android.app.NotificationManager
 import android.os.Looper
 import android.os.Vibrator
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.getSystemService
 import androidx.test.core.app.ApplicationProvider
 import fi.nikosavola.sofabell.cue.Rumble
 import fi.nikosavola.sofabell.timer.Plan
 import fi.nikosavola.sofabell.timer.TIMER_NOTIFICATION_ID
 import fi.nikosavola.sofabell.timer.TimerButton
+import fi.nikosavola.sofabell.wear.ui.restColors
+import fi.nikosavola.sofabell.wear.ui.workColors
 import java.time.Duration
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -20,6 +24,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 /** The service that both apps share, run with the notification of the watch. */
 @RunWith(RobolectricTestRunner::class)
@@ -57,6 +62,27 @@ class WearTimerServiceTest {
     assertTrue(vibrator.isVibrating)
     assertEquals(listOf(0L, 300L, 150L, 300L), vibrator.pattern.toList())
     assertEquals("Rest 1", title())
+  }
+
+  @Config(sdk = [37])
+  @Test
+  fun `Wear OS 7 gets a Live Update in the colour of the phase`() {
+    fun shown() =
+      checkNotNull(
+        shadowOf(app.getSystemService<NotificationManager>())
+          .getNotification(TIMER_NOTIFICATION_ID),
+      )
+    start(plan)
+    assertTrue(shown().hasPromotableCharacteristics())
+    assertTrue(shown().extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER))
+    assertEquals(workColors.fill.toArgb(), shown().color)
+    pass(45)
+    assertTrue(shown().hasPromotableCharacteristics())
+    assertEquals(restColors.fill.toArgb(), shown().color)
+    app.timer.pause()
+    pass(0)
+    assertFalse(shown().extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER))
+    assertEquals("01:30", shown().extras.getCharSequence(Notification.EXTRA_TEXT))
   }
 
   @Test

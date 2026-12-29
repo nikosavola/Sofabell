@@ -7,12 +7,10 @@ import android.app.NotificationManager
 import android.content.Context
 import android.graphics.drawable.Icon
 import android.os.Build
-import android.text.format.DateUtils
 import androidx.annotation.DrawableRes
 import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.toArgb
-import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationCompat.Action
 import androidx.core.app.NotificationCompat.Metric
 import androidx.core.app.NotificationCompat.Metric.TimeDifference
@@ -29,17 +27,9 @@ import fi.nikosavola.sofabell.core.R as CoreR
 import fi.nikosavola.sofabell.ui.label
 import fi.nikosavola.sofabell.ui.screenColors
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.toJavaDuration
 
 internal const val QUIET_CHANNEL_ID = "timer_quiet"
-
-/** The system rounds its countdowns down. With this they show the same second as the app. */
-internal val ROUND_UP = 999.milliseconds
-
-/** A stopped countdown, written the way the system writes a running one. */
-internal fun countdownText(remaining: Duration): String =
-  DateUtils.formatElapsedTime((remaining + ROUND_UP).inWholeSeconds)
 
 /**
  * The ongoing notification, in two looks. The card has the colours of the app and pops up over
@@ -132,19 +122,6 @@ class TimerNotifications(
     builder.addAction(main.toAction(Action.EMPHASIS_PRIMARY))
     builder.addAction(side.toAction(Action.EMPHASIS_SECONDARY))
     return builder.build()
-  }
-
-  private fun NotificationCompat.Builder.showTime(session: Session, moment: Moment, now: Duration) {
-    if (session.isPaused) {
-      setContentText(countdownText(moment.remaining))
-      setShortCriticalText(countdownText(moment.remaining))
-      setShowWhen(false)
-    } else {
-      val left = moment.endsAt - now + ROUND_UP
-      setWhen(System.currentTimeMillis() + left.inWholeMilliseconds)
-      setUsesChronometer(true)
-      setChronometerCountDown(true)
-    }
   }
 
   private fun base(session: Session?, moment: Moment?) =
