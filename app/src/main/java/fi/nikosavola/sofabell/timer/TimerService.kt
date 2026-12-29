@@ -64,7 +64,7 @@ class TimerService : SessionService() {
         if (!notifications.isShown) return@launch
       }
       notifications.show(notifications.ongoing(session, app.timer.now()))
-      if (notifications.hasLiveUpdates && !session.isPaused) moveBar(session)
+      if (notifications.hasBar && !session.isPaused) moveBar(session)
     }
   }
 

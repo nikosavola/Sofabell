@@ -109,6 +109,19 @@ class TimerServiceTest {
     assertEquals("back in the app", NotificationManager.IMPORTANCE_LOW, importance())
   }
 
+  @Test fun `the bar moves with new notifications`() = checkUpdates(expected = true)
+
+  @Config(sdk = [37])
+  @Test
+  fun `Android 17 counts down without new notifications`() = checkUpdates(expected = false)
+
+  private fun checkUpdates(expected: Boolean) {
+    start()
+    val first = shown()
+    pass(10_000)
+    assertEquals(expected, shown() !== first)
+  }
+
   @Test
   fun `a button in the plain notification keeps it plain`() {
     start()

@@ -8,19 +8,29 @@ import android.content.Context
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.text.format.DateUtils
+import androidx.annotation.DrawableRes
+import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationCompat.Action
+import androidx.core.app.NotificationCompat.Metric
+import androidx.core.app.NotificationCompat.Metric.TimeDifference
+import androidx.core.app.NotificationCompat.MetricStyle
 import androidx.core.app.NotificationCompat.ProgressStyle
 import androidx.core.app.NotificationCompat.ProgressStyle.Segment
+import androidx.core.app.NotificationCompat.SEMANTIC_STYLE_CAUTION
+import androidx.core.app.NotificationCompat.SEMANTIC_STYLE_INFO
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import fi.nikosavola.sofabell.MainActivity
 import fi.nikosavola.sofabell.R
 import fi.nikosavola.sofabell.core.R as CoreR
+import fi.nikosavola.sofabell.ui.label
 import fi.nikosavola.sofabell.ui.screenColors
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.toJavaDuration
 
 internal const val QUIET_CHANNEL_ID = "timer_quiet"
 
@@ -43,6 +53,9 @@ class TimerNotifications(
   private val manager = NotificationManagerCompat.from(context)
 
   val hasLiveUpdates: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA
+
+  /** Whether the Live Update has a bar, which stands still between two notifications. */
+  val hasBar: Boolean = hasLiveUpdates && Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN
 
   /** False after the user has swiped it away. */
   val isShown: Boolean
@@ -102,34 +115,36 @@ class TimerNotifications(
 
   internal fun liveUpdate(session: Session, now: Duration): Notification {
     val moment = session.momentAt(now)
-    val badge =
-      when {
-        moment.isRunUp -> R.drawable.badge_ready
-        moment.phase == Phase.WORK -> R.drawable.badge_work
-        else -> R.drawable.badge_rest
-      }
     val builder =
       base(session, moment)
         .setRequestPromotedOngoing(true)
         .setColor(moment.phase.screenColors(isPaused = false).background.toArgb())
-        .setLargeIcon(Icon.createWithResource(context, badge))
-        .setStyle(progress(session.plan, moment, badge))
-    if (session.isPaused) {
-      builder
-        .setContentText(countdownText(moment.remaining))
-        .setShortCriticalText(countdownText(moment.remaining))
-        .setShowWhen(false)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
+      // Without setUsesChronometer, because the header would then have the time a second time.
+      builder.setStyle(times(session, moment)).setShowWhen(false)
     } else {
-      val left = moment.endsAt - now + ROUND_UP
       builder
-        .setWhen(System.currentTimeMillis() + left.inWholeMilliseconds)
-        .setUsesChronometer(true)
-        .setChronometerCountDown(true)
+        .setLargeIcon(Icon.createWithResource(context, moment.badge))
+        .setStyle(progress(session.plan, moment))
+        .showTime(session, moment, now)
     }
     val (main, side) = session.buttons
     builder.addAction(main.toAction(Action.EMPHASIS_PRIMARY))
     builder.addAction(side.toAction(Action.EMPHASIS_SECONDARY))
     return builder.build()
+  }
+
+  private fun NotificationCompat.Builder.showTime(session: Session, moment: Moment, now: Duration) {
+    if (session.isPaused) {
+      setContentText(countdownText(moment.remaining))
+      setShortCriticalText(countdownText(moment.remaining))
+      setShowWhen(false)
+    } else {
+      val left = moment.endsAt - now + ROUND_UP
+      setWhen(System.currentTimeMillis() + left.inWholeMilliseconds)
+      setUsesChronometer(true)
+      setChronometerCountDown(true)
+    }
   }
 
   private fun base(session: Session?, moment: Moment?) =
@@ -144,8 +159,28 @@ class TimerNotifications(
       manager.getNotificationChannel(it)?.importance == NotificationManager.IMPORTANCE_NONE
     }
 
-  /** The set and the rest after it as one bar, with the [badge] moving along. */
-  private fun progress(plan: Plan, moment: Moment, badge: Int): ProgressStyle {
+  /** The time left, and the length of what comes after it. The system counts down by itself. */
+  @RequiresApi(Build.VERSION_CODES.CINNAMON_BUN)
+  private fun times(session: Session, moment: Moment): MetricStyle {
+    val format = TimeDifference.FORMAT_CHRONOMETER
+    val left =
+      if (session.isPaused) {
+        TimeDifference.forPausedTimer((moment.remaining + ROUND_UP).toJavaDuration(), format)
+      } else {
+        TimeDifference.forTimer((moment.endsAt + ROUND_UP).inWholeMilliseconds, format)
+      }
+    val next = if (moment.phase == Phase.WORK) Phase.REST else Phase.WORK
+    val nextName = context.getString(next.label)
+    val nextLabel = if (next == Phase.WORK) "$nextName ${moment.set + 1}" else nextName
+    val nextLength =
+      TimeDifference.forPausedTimer(session.plan[next].length.toJavaDuration(), format)
+    return MetricStyle()
+      .addMetric(Metric(left, context.getString(R.string.time_left), moment.phase.semanticStyle))
+      .addMetric(Metric(nextLength, nextLabel, next.semanticStyle))
+  }
+
+  /** The set and the rest after it as one bar, with the badge moving along. */
+  private fun progress(plan: Plan, moment: Moment): ProgressStyle {
     val done = moment.length - moment.remaining
     val progress =
       when {
@@ -161,7 +196,7 @@ class TimerNotifications(
         },
       )
       .setProgress(progress.inWholeSeconds.toInt())
-      .setProgressTrackerIcon(IconCompat.createWithResource(context, badge))
+      .setProgressTrackerIcon(IconCompat.createWithResource(context, moment.badge))
   }
 
   private fun TimerButton.toAction(emphasis: Int) =
@@ -170,3 +205,20 @@ class TimerNotifications(
       .setEmphasisHint(emphasis)
       .build()
 }
+
+@get:DrawableRes
+private val Moment.badge: Int
+  get() =
+    when {
+      isRunUp -> R.drawable.badge_ready
+      phase == Phase.WORK -> R.drawable.badge_work
+      else -> R.drawable.badge_rest
+    }
+
+/** Android shows caution in orange and info in blue, the colours of the app. */
+private val Phase.semanticStyle: Int
+  get() =
+    when (this) {
+      Phase.WORK -> SEMANTIC_STYLE_CAUTION
+      Phase.REST -> SEMANTIC_STYLE_INFO
+    }
