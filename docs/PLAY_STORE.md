@@ -40,7 +40,9 @@ Everything is in `src/phone/fastlane/metadata/android/en-US/`, which F-Droid rea
 - Tags: pick the ones for workouts, timers and interval training that Play Console offers, up to five.
 - Category: Health & Fitness. Contact email: the one of the developer account.
 - The sources of the icon and the graphic are in `design/`. `just store-art` draws them again.
-- The screenshots are from the release build on an Android 17 emulator, with the status bar in demo mode.
+- The screenshots are from the release build on an Android 17 emulator, with the status bar in demo mode. The open
+  notification in number 5 has the look of Android 16.
+- Compare the texts and images in Play Console with these files at every release, because nothing copies them there.
 
 ## App content
 
@@ -156,8 +158,7 @@ released alone, so the watch app can follow later.
 2. Try the release build on a real watch. The emulator says nothing about how strong the vibration feels, or the battery.
 3. Test and release > Advanced settings > Form factors: add Wear OS.
 4. Upload `src/watch/fastlane/metadata/android/en-US/images/wearScreenshots/` as the Wear OS screenshots, and add the paragraph below to the full description.
-   Google's quality guidelines no longer ask for it, but the publishing guide still has a listing without the words
-   "Wear OS" as a common reason for a rejection.
+   The review rejects a listing that doesn't mention the tile, or that leaves out the words "Wear OS".
 5. Choose the Wear OS track in the menu at the top of the testing or production page, and upload the bundle from
    `just build-wear` there. The phone bundle stays on its own track.
 6. Once a testing track has a release, opt in to Wear OS in Form factors and accept the review policy. Without it a
