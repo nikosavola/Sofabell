@@ -78,7 +78,7 @@ None of these needs the permissions declaration form. Only the foreground servic
 | `FOREGROUND_SERVICE` | Keeps the timer going after leaving the app | No |
 | `FOREGROUND_SERVICE_SPECIAL_USE` | The type of that service | No |
 | `POST_NOTIFICATIONS` | The timer in the notifications and over other apps | Yes, at the first start |
-| `POST_PROMOTED_NOTIFICATIONS` | The time left in the status bar | No |
+| `POST_PROMOTED_NOTIFICATIONS` | The time left in the status bar, and the timer on the watch face | No |
 | `WAKE_LOCK` | A sound on time with the screen off | No |
 | `VIBRATE` | Vibration at the end of a set and a rest | No |
 
