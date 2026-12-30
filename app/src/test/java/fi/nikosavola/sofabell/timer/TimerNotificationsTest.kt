@@ -14,7 +14,9 @@ import fi.nikosavola.sofabell.R
 import fi.nikosavola.sofabell.SofabellApp
 import java.time.Duration as JavaDuration
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.toKotlinDuration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -54,6 +56,30 @@ class TimerNotificationsTest {
     }
     val card = notifications.card(session, 110.seconds, silent = false)
     assertFalse(card.hasPromotableCharacteristics())
+  }
+
+  @Config(sdk = [37])
+  @Test
+  fun `Android 17 shows the time left and what comes next`() {
+    fun timesAt(now: Duration, session: Session = this.session): List<Pair<String, Duration?>> {
+      val shown = notifications.liveUpdate(session, now)
+      assertFalse(shown.hasCountdown())
+      val style = Notification.Builder.recoverBuilder(context, shown).style
+      return (style as Notification.MetricStyle).metrics.map {
+        val time = it.value as Notification.Metric.TimeDifference
+        val length = time.pausedDuration?.toKotlinDuration()
+        it.label.toString() to (length ?: time.zeroElapsedRealtime?.milliseconds)
+      }
+    }
+    val setEnd = 145.seconds + ROUND_UP
+    val restEnd = 235.seconds + ROUND_UP
+    val firstSet = 100.seconds + ROUND_UP
+    assertEquals(listOf("Left" to firstSet, "Set 1" to 45.seconds), timesAt(96.seconds))
+    assertEquals(listOf("Left" to setEnd, "Rest" to 90.seconds), timesAt(110.seconds))
+    assertEquals(listOf("Left" to restEnd, "Set 2" to 45.seconds), timesAt(150.seconds))
+    val paused = session.pause(110.seconds)
+    val left = 35.seconds + ROUND_UP
+    assertEquals(listOf("Left" to left, "Rest" to 90.seconds), timesAt(500.seconds, paused))
   }
 
   @Test

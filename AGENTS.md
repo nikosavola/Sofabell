@@ -38,6 +38,9 @@ never talk to each other. The library for that is Google's and not free software
   icons and digits. Every control still needs a content description.
 - Android drops the countdown in the status bar for a notification with its own layout or a coloured background. So the
   card is only up for a few seconds, and a plain Live Update takes its place.
+- On Android 17 the Live Update has the times in large digits, which the system counts down by itself. It has no
+  chronometer, because the header would show the same time again. Older versions get the bar, which only moves with a new
+  notification.
 - While the app is open the notification is on a channel of low importance. A Samsung phone with brief pop-ups showed it
   over the app although it was silent. Outside the app it stays on the timer channel, also when it isn't popping up,
   because Android can leave silent channels off the lock screen.
