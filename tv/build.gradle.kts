@@ -12,8 +12,8 @@ android {
   defaultConfig {
     minSdk = 30
     targetSdk = 37
-    versionCode = 2003
-    versionName = "0.3.0"
+    versionCode = 2004
+    versionName = "0.2.1"
   }
 
   flavorDimensions += "listing"
