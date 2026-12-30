@@ -143,7 +143,7 @@ internal fun Wheel(
   ) {
     LazyColumn(
       state = state.list,
-      contentPadding = PaddingValues(vertical = (maxHeight - ROW_HEIGHT) / 2),
+      contentPadding = PaddingValues(vertical = ((maxHeight - ROW_HEIGHT) / 2).coerceAtLeast(0.dp)),
       flingBehavior = rememberSnapFlingBehavior(state.list),
     ) {
       items(state.rows) { row ->
