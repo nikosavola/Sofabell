@@ -25,7 +25,7 @@ lint:
 # Run Android Lint
 [group('lint')]
 android-lint variant='android-13':
-    {{ gradle }} -Pvariant={{ trim_start_match(variant, 'variant=') }} lintPhoneDebug :wear:lintWatchDebug :core:lintDebug
+    {{ gradle }} -Pvariant={{ trim_start_match(variant, 'variant=') }} lintPhoneDebug :wear:lintWatchDebug :core:lintDebug :ui:lintDebug
 
 # Install prek hooks so format and lint run on every commit
 [group('lint')]

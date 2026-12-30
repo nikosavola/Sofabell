@@ -88,6 +88,7 @@ kotlin { jvmToolchain(21) }
 
 dependencies {
   implementation(project(":core"))
+  implementation(project(":ui"))
   implementation(platform(libs.compose.bom))
   implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.core.ktx)

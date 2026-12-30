@@ -18,7 +18,8 @@ In `app`:
 
 - `timer/TimerService.kt` updates the notification.
 - `timer/TimerNotifications.kt` has the two looks of the notification. `TimerCard.kt` is the one that pops up.
-- `ui/` has the two screens.
+- `ui/` has the two screens. The `ui` module has what they share with other big screens: `RunScreen.kt`, which gets its
+  buttons from the app, and `SofabellTheme.kt`.
 
 In `wear`, `OngoingTimer.kt` puts the timer on the watch face, `tile/` has the tile and `ui/` the screens. The two apps
 never talk to each other. The library for that is Google's and not free software.
