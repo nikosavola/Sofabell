@@ -9,20 +9,23 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.plus
 
+/** What an app needs for an assistant to run its timer. */
+interface AssistantHost {
+  /** Keeps a new session going outside the screen. */
+  fun startTimerService()
+
+  /** Opens the timer on the screen. */
+  fun openTimer(): PendingIntent
+}
+
 /** Holds what the screen and the service of an app share. */
-abstract class TimerApp(private val vibrateOnTicks: Boolean) : Application() {
+open class TimerApp(private val vibrateOnTicks: Boolean) : Application() {
   val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
   val timer: GymTimer = GymTimer()
   lateinit var cues: CuePlayer
     private set
 
   val planStore: PlanStore by lazy { PlanStore(this, scope + Dispatchers.IO) }
-
-  /** Keeps a new session going outside the screen. */
-  abstract fun startTimerService()
-
-  /** Opens the timer on the screen. */
-  abstract fun openTimer(): PendingIntent
 
   override fun onCreate() {
     super.onCreate()

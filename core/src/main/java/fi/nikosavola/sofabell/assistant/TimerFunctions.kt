@@ -13,6 +13,7 @@ import androidx.appfunctions.AppFunctionSerializable
 import androidx.appfunctions.AppFunctionService
 import androidx.appfunctions.AppFunctionServiceEntryPoint
 import androidx.appfunctions.AppFunctionStringValueConstraint
+import fi.nikosavola.sofabell.AssistantHost
 import fi.nikosavola.sofabell.TimerApp
 import fi.nikosavola.sofabell.timer.GymTimer
 import fi.nikosavola.sofabell.timer.Interval
@@ -56,6 +57,7 @@ data class TimerStatus(
 )
 abstract class TimerFunctions : AppFunctionService() {
   private val app by lazy { application as TimerApp }
+  private val host by lazy { application as AssistantHost }
 
   /**
    * Starts the gym timer, which alternates between a set and a rest until it is stopped. Before the
@@ -78,7 +80,7 @@ abstract class TimerFunctions : AppFunctionService() {
     }
     app.timer.start(plan)
     try {
-      app.startTimerService()
+      host.startTimerService()
     } catch (_: ForegroundServiceStartNotAllowedException) {
       app.timer.stop()
       throw AppFunctionNotSupportedException("The timer can only be started in the app right now.")
@@ -155,7 +157,7 @@ abstract class TimerFunctions : AppFunctionService() {
       isPaused = session?.isPaused == true,
       setSeconds = plan.work.length.secondsLeft,
       restSeconds = plan.rest.length.secondsLeft,
-      openTimer = app.openTimer(),
+      openTimer = host.openTimer(),
     )
   }
 }

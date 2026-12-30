@@ -31,7 +31,7 @@ jobs:
       - name: Lint, Test and Build
         # The release build has no key here. It is built to run R8 over the app.
         run: >-
-          ./gradlew --no-daemon --continue ktfmtCheck ktlintCheck detekt :app:lintPhoneDebug :core:lintDebug :ui:lintDebug :wear:lintWatchDebug :app:testPhoneDebugUnitTest :core:testDebugUnitTest :wear:testWatchDebugUnitTest :app:assemblePhoneRelease :wear:assembleWatchRelease
+          ./gradlew --no-daemon --continue ktfmtCheck ktlintCheck detekt :app:lintPhoneDebug :core:lintDebug :tv:lintTvDebug :ui:lintDebug :wear:lintWatchDebug :app:testPhoneDebugUnitTest :core:testDebugUnitTest :tv:testTvDebugUnitTest :wear:testWatchDebugUnitTest :app:assemblePhoneRelease :tv:assembleTvRelease :wear:assembleWatchRelease
       # The same commit gives the same hash on every machine, so anyone can check a release.
       - name: Print Release Hashes
         run: sha256sum ./*/build/outputs/apk/*/release/*-release-unsigned.apk

@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
-class SofabellApp : TimerApp(vibrateOnTicks = false) {
+class SofabellApp : TimerApp(vibrateOnTicks = false), AssistantHost {
   val isVisible: StateFlow<Boolean> by lazy {
     val lifecycle = ProcessLifecycleOwner.get().lifecycle
     lifecycle.currentStateFlow
