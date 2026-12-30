@@ -23,9 +23,13 @@ android {
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
-  // F-Droid finds the listing of an app by its flavor, in src/phone/fastlane here.
   flavorDimensions += "listing"
-  productFlavors { create("phone") { dimension = "listing" } }
+  productFlavors {
+    // F-Droid finds the listing of an app by its flavor, in src/phone/fastlane here.
+    create("phone") { dimension = "listing" }
+    // Leaves out what Google Play doesn't accept.
+    create("play") { dimension = "listing" }
+  }
 
   if (variant == "android-11") {
     defaultConfig {

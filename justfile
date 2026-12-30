@@ -40,7 +40,7 @@ assemble:
 # Build the release APK and bundle, unsigned without keystore.properties. For older phones: variant=android-11
 [group('build')]
 build variant='android-13':
-    {{ gradle }} -Pvariant={{ trim_start_match(variant, 'variant=') }} :app:assemblePhoneRelease :app:bundlePhoneRelease
+    {{ gradle }} -Pvariant={{ trim_start_match(variant, 'variant=') }} :app:assemblePhoneRelease :app:bundlePlayRelease
 
 # Build the APK of the watch app and its bundle for Play, unsigned without keystore.properties
 [group('build')]

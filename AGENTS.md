@@ -21,6 +21,10 @@ In `app`:
 - `ui/` has the two screens. The `ui` module has what they share with other big screens: `RunScreen.kt`, which gets its
   buttons from the app, and `SofabellTheme.kt`.
 
+`src/phone` of `app` has `CarActivity.kt`, which opens the same screens in a parked car with Android Auto. It has only
+run on a second screen of an emulator. It is a plain activity, because Android Auto never shows apps made with the Car
+App Library unless they come from a store it trusts.
+
 In `tv`, `MainActivity.kt` plays the sounds itself and `ui/` has the screens. There is no service, because Google wants
 media controls for sounds that go on after leaving a TV app. So leaving pauses the timer.
 
@@ -71,6 +75,8 @@ never talk to each other. The library for that is Google's and not free software
   for GitHub and F-Droid. Don't write either id into code or the manifest.
 - F-Droid reads a `fastlane/` folder in the root for every app of the repository. So the listings are in `src/phone`,
   `src/watch` and `src/tv`, named after the flavors in the recipes.
+- The phone app has two flavors with the same id. `play` is the bundle for Google Play, and `phone` is for GitHub and
+  F-Droid. What Google Play refuses goes into `src/phone` of the module.
 - The TV app has the version name of the phone app, its version code plus 2000, and the two flavors `play` and `tv`.
 - Everything in the TV app works with the arrows and OK of a remote. What has the focus swaps its colours, and starts with
   the button that is needed most.
