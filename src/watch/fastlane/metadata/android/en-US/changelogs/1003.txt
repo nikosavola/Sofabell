@@ -1,0 +1,1 @@
+On Wear OS 7 the icon on the watch face has the colour of the timer: an orange barbell in a set and a blue sofa in a rest. Watches that show Live Updates in full also get the time left.

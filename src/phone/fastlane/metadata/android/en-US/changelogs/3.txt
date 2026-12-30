@@ -1,0 +1,1 @@
+On Android 17 the notification shows the time left in large digits, with the length of the next set or rest beside it. The notification stays quiet while the app is open. The screens grow with very large windows, and the app no longer crashes in a very small one.

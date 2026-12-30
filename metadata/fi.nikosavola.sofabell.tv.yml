@@ -15,8 +15,8 @@ RepoType: git
 Repo: https://github.com/nikosavola/Sofabell
 
 Builds:
-  - versionName: 0.2.0
-    versionCode: 2002
+  - versionName: 0.3.0
+    versionCode: 2003
     commit: __COMMIT__
     subdir: tv
     gradle:
@@ -25,5 +25,5 @@ Builds:
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 UpdateCheckData: tv/build.gradle.kts|versionCode = (\d+)|.|versionName = "(.+)"
-CurrentVersion: 0.2.0
-CurrentVersionCode: 2002
+CurrentVersion: 0.3.0
+CurrentVersionCode: 2003
