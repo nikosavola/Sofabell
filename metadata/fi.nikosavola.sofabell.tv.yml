@@ -1,0 +1,29 @@
+# The recipe for F-Droid. The copy in fdroiddata has the hash of the release tag as its commit.
+Categories:
+  - Timer
+  - Workout
+License: Apache-2.0
+AuthorName: Niko Savola
+SourceCode: https://github.com/nikosavola/Sofabell
+IssueTracker: https://github.com/nikosavola/Sofabell/issues
+Changelog: https://github.com/nikosavola/Sofabell/releases
+Liberapay: nikosavola
+
+AutoName: Sofabell
+
+RepoType: git
+Repo: https://github.com/nikosavola/Sofabell
+
+Builds:
+  - versionName: 0.2.0
+    versionCode: 2002
+    commit: __COMMIT__
+    subdir: tv
+    gradle:
+      - tv
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+UpdateCheckData: tv/build.gradle.kts|versionCode = (\d+)|.|versionName = "(.+)"
+CurrentVersion: 0.2.0
+CurrentVersionCode: 2002

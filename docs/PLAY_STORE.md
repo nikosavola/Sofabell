@@ -216,6 +216,37 @@ guidelines have these minimums:
 | 64-bit | Included |
 | Large screens in any orientation | Checked for a tablet, landscape and split screen |
 
+## Android TV
+
+The TV app goes into the same Play app too, with a bundle and a release track of its own.
+
+1. Test and release > Advanced settings > Form factors: add Android TV.
+2. Upload `images/tvBanner.png` and `images/tvScreenshots/` from `src/tv/fastlane/metadata/android/en-US/`, and add the
+   paragraph below to the full description.
+3. Upload the bundle from `just build-tv` to the Android TV track.
+4. Once a testing track has a release, opt in to Android TV in Form factors and accept the review policy.
+
+```text
+ON YOUR TV
+
+- Sofabell also runs on Android TV, with digits you can read from across the room.
+- The remote does everything, and leaving the app pauses the timer.
+```
+
+| [Requirement](https://developer.android.com/docs/quality-guidelines/tv-app-quality) | State |
+| --- | --- |
+| Version code | 2000 more than the phone app |
+| Everything works with the arrows and OK | Yes, and what has the focus swaps its colours |
+| Play button of the remote | Pauses and goes on |
+| Banner with the name of the app | `design/tv-banner.svg` |
+| No touchscreen needed | Declared as not required |
+| Sound after leaving | None, because the timer pauses |
+| Privacy policy in the app | In words behind the last button |
+
+## Android XR
+
+Headsets get the phone app from the normal track, because it needs nothing they lack. There is nothing to upload.
+
 ## Sources
 
 - [Foreground services](https://support.google.com/googleplay/android-developer/answer/13392821)

@@ -49,8 +49,8 @@ jobs:
           printf '%s\n' storeFile=kellotus-release.jks "storePassword=$STORE_PASSWORD" \
             "keyAlias=$KEY_ALIAS" "keyPassword=$KEY_PASSWORD" > keystore.properties
           ./gradlew --no-daemon :app:testPhoneDebugUnitTest :core:testDebugUnitTest \
-            :wear:testWatchDebugUnitTest :app:assemblePhoneRelease :app:bundlePhoneRelease \
-            :wear:assembleWatchRelease :wear:bundlePlayRelease
+            :tv:testTvDebugUnitTest :wear:testWatchDebugUnitTest :app:assemblePhoneRelease :app:bundlePhoneRelease \
+            :tv:assembleTvRelease :tv:bundlePlayRelease :wear:assembleWatchRelease :wear:bundlePlayRelease
           mkdir release
           collect() {
             cp "$1/build/outputs/apk/$2/release/$1-$2-release.apk" "release/$4-$TAG.apk"
@@ -58,8 +58,9 @@ jobs:
             cp "$1/build/outputs/mapping/$3Release/mapping.txt" "release/$4-$TAG-mapping.txt"
           }
           collect app phone phone Sofabell
-          # The bundle for Play has the id of the phone app, the APK has an id of its own.
+          # The bundles for Play have the id of the phone app, and the APKs have ids of their own.
           collect wear watch play Sofabell-wear
+          collect tv tv play Sofabell-tv
           # Writes to the same path as the APK above.
           ./gradlew --no-daemon -Pvariant=android-11 :app:assemblePhoneRelease
           cp app/build/outputs/apk/phone/release/app-phone-release.apk "release/Sofabell-$TAG-android11.apk"
